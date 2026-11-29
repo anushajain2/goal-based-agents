@@ -133,7 +133,8 @@ export function Opportunities({ profile, org, goals, orgName, onStart, onOpen, c
   const horizonOf = (f: Opportunity) => f.horizon ?? ((f.milestones || []).length > 1 ? "ongoing" : "quick");
   const quickOnes = shownFindings.filter((x) => horizonOf(x.f) === "quick");
   const longOnes = shownFindings.filter((x) => horizonOf(x.f) === "ongoing");
-  const grouped = shownFindings.some((x) => x.f.horizon) && quickOnes.length > 0 && longOnes.length > 0;
+  // Older long-term findings come in steps; newer ones run under a weekly limit.
+  const stepped = longOnes.some((x) => !x.f.horizon);
 
   return (
     <section id="missing" className="scroll-mt-6 space-y-3">
@@ -167,15 +168,15 @@ export function Opportunities({ profile, org, goals, orgName, onStart, onOpen, c
       {details && !collapsed && found.visibility && (found.visibility.search.length > 0 || found.visibility.ai.length > 0) && <Findable v={found.visibility} name={orgName} />}
       {details && !collapsed && (found.scorecard || []).length > 0 && <Scorecard rows={found.scorecard!} name={orgName} social={found.social} canEdit={canStart} />}
 
-      {grouped ? (
-        <>
-          <Group title="Quick fixes" text="One-off fixes Oton finishes in days, each for a fixed one-time cost."
-            items={quickOnes} render={renderCard} more="quick fixes" />
-          <Group title="Long-term goals" items={longOnes} render={renderCard} more="long-term goals"
-            text="Results that take steady work. Oton keeps working toward each one and never spends more than its weekly limit. Stop any time." />
-        </>
-      ) : (
-        <Group items={shownFindings} render={renderCard} more="findings" />
+      {/* Each section on its own, with its own "Show more" at its end. */}
+      {quickOnes.length > 0 && (
+        <Group title="Quick fixes" text="One-off fixes Oton finishes in days, each for a fixed one-time cost."
+          items={quickOnes} render={renderCard} more="quick fixes" />
+      )}
+      {longOnes.length > 0 && (
+        <Group title="Long-term goals" items={longOnes} render={renderCard} more="long-term goals"
+          text={stepped ? "Results that take steady work, in steps. Go further only if a step works."
+            : "Results that take steady work. Oton keeps working toward each one and never spends more than its weekly limit. Stop any time."} />
       )}
 
       {(found.unlock || []).length > 0 && (
@@ -194,7 +195,7 @@ function Group<T>({ title, text, items, render, more }: {
   const [all, setAll] = useState(false);
   const hidden = items.length - TOP;
   return (
-    <div className="space-y-3">
+    <div className={cx("space-y-3", title && "pt-4")}>
       {title && (
         <div>
           <h3 className="flex items-center gap-2 text-[17px] font-bold">{title} <span className="rounded-full bg-stone-100 px-2 py-0.5 text-[12px] font-semibold text-stone-600">{items.length}</span></h3>
