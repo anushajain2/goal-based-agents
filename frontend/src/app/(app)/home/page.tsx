@@ -77,26 +77,40 @@ export default function HomePage() {
   const firstName = (org?.me.name || "").split(" ")[0];
   const orgName = org?.org.name || "your company";
 
+  // Once the check is done and nothing is on yet, the findings are the page: a plain heading, then
+  // the cards. The big card stays while the check runs and once goals are working (it shows the work).
+  const plain = !researching && open.length > 0 && live.length === 0 && actionsEver === 0 && results === 0;
+  const allFindings = <Link href="/opportunities" className="inline-flex shrink-0 items-center gap-0.5 text-[13px] font-semibold text-muted hover:text-ink">All findings <ArrowRight size={13} /></Link>;
+
   return (
     <div className="space-y-8">
-      <Pulse
-        lite={lite} ov={ov} log={log || []} hello={`${hello}${firstName ? `, ${firstName}` : ""}`} orgName={orgName}
-        live={live.length} onTrack={onTrack} results={results} actionsEver={actionsEver} open={open} fixing={fixing}
-        ideas={otherIdeas} onStart={(g) => setStarting([g])}
-      />
+      {plain ? (
+        <header className="rise flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+          <div className="min-w-0">
+            <div className="text-[13.5px] font-medium text-muted">{hello}{firstName ? `, ${firstName}` : ""}</div>
+            <h1 className="display mt-1 max-w-[30ch] text-[28px] leading-[1.1] md:text-[34px]">We found gaps and opportunities for {orgName} to grow</h1>
+          </div>
+          {allFindings}
+        </header>
+      ) : (
+        <Pulse
+          lite={lite} ov={ov} log={log || []} hello={`${hello}${firstName ? `, ${firstName}` : ""}`} orgName={orgName}
+          live={live.length} onTrack={onTrack} results={results} actionsEver={actionsEver} open={open} fixing={fixing}
+          ideas={otherIdeas} onStart={(g) => setStarting([g])}
+        />
+      )}
 
       {researchBanner}
       <ConnectChecklist only="missing_live" />
 
       {open.length > 0 && (
         <section id="found" className="scroll-mt-6">
-          <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
-            <div>
+          {!plain && (
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
               <h2 className="text-[20px] font-bold tracking-tight">What we found for {orgName}</h2>
-              <p className="text-[13.5px] text-muted">Gaps and opportunities to grow, each with a fix ready to turn on. Nothing runs or costs anything until you do.</p>
+              {allFindings}
             </div>
-            <Link href="/opportunities" className="inline-flex items-center gap-0.5 text-[13px] font-semibold text-muted hover:text-ink">All findings <ArrowRight size={13} /></Link>
-          </div>
+          )}
           <Opportunities profile={org?.org.profile} org={org} goals={goals} orgName={orgName} canStart
             onStart={setStarting} onOpen={setPanel} titled={false} preview={3} recheck={false}
             only={(f) => !!f.goal_id && byId.get(f.goal_id)?.status === "draft"} />

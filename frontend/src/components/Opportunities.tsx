@@ -36,7 +36,7 @@ export function Opportunities({ profile, org, goals, orgName, onStart, onOpen, c
   profile: CompanyProfile | null | undefined; org: OrgInfo | null | undefined; goals: Campaign[] | null | undefined; orgName: string;
   onStart: (goals: Campaign[]) => void; onOpen: (goal: Campaign) => void; canStart: boolean;
   titled?: boolean;  // false where the page title already says it (onboarding)
-  preview?: number;  // show only this many findings until "Show all"
+  preview?: number;  // a compact list (Home): no measurements or checks, only the findings and tools
   only?: (f: Opportunity) => boolean;  // which findings to show (e.g. only the ones not being fixed yet)
   recheck?: boolean;  // offer "Check again" (runs the whole check again)
   details?: boolean;  // also show what was checked and the measurements (off: the findings directly)
@@ -46,28 +46,18 @@ export function Opportunities({ profile, org, goals, orgName, onStart, onOpen, c
   const [made, setMade] = useState<Record<string, string>>({});  // "finding:step" -> goal made just now
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  const [expanded, setExpanded] = useState(false);
   useEffect(() => {  // arriving from Home's "Turn on fixes" link
     if (has && window.location.hash === "#missing") document.getElementById("missing")?.scrollIntoView({ behavior: "smooth" });
   }, [has]);
   if (!found || !has) return null;
-  const collapsed = !!preview && !expanded;
+  const collapsed = !!preview;  // Home: the findings and the tools only
   // Keep each finding's position in the saved list: going further on a milestone refers to it.
   const isNew = (f: Opportunity) => (found.rounds || 1) > 1 && !!f.found_at && f.found_at === found.scanned_at;
   const listed = found.findings.map((f, i) => ({ f, i })).filter((x) => !only || only(x.f))
     .sort((a, b) => Number(isNew(b.f)) - Number(isNew(a.f)));  // the latest finds first
-  const shownFindings = collapsed ? listed.slice(0, preview) : listed;
-  const hiddenCount = listed.length - shownFindings.length;
-  const extras = [
-    details && found.visibility && (found.visibility.search.length > 0 || found.visibility.ai.length > 0) ? "how customers find you" : "",
-    details && (found.scorecard || []).length > 0 ? "you vs competitors" : "",
-    (found.unlock || []).length > 0 ? "what connecting your tools unlocks" : "",
-  ].filter(Boolean);
+  const shownFindings = listed;
   const byId = new Map((goals || []).map((g) => [g.id, g]));
   const goalFor = (fi: number, si: number) => byId.get(found.findings[fi].milestones?.[si]?.goal_id || made[`${fi}:${si}`] || "");
-  const firstSteps = found.findings.map((f) => (f.goal_id ? byId.get(f.goal_id) : undefined))
-    .filter((g): g is Campaign => !!g && g.status === "draft" && g.can_manage !== false);
-  const unique = [...new Map(firstSteps.map((g) => [g.id, g])).values()];
 
   async function checkAgain() {
     setBusy("recheck");
@@ -147,7 +137,7 @@ export function Opportunities({ profile, org, goals, orgName, onStart, onOpen, c
 
   return (
     <section id="missing" className="scroll-mt-6 space-y-3">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      {(titled || (canStart && recheck)) && <div className="flex flex-wrap items-end justify-between gap-3">
         {titled ? (
           <div>
             <h2 className="flex items-center gap-2 text-lg font-bold"><Search size={18} className="text-brand-600" /> What you&apos;re missing out on</h2>
@@ -161,13 +151,8 @@ export function Opportunities({ profile, org, goals, orgName, onStart, onOpen, c
             {busy === "recheck" ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />} Check again
           </button>
         )}
-        {canStart && unique.length > 1 && (
-          <button onClick={() => onStart(unique)} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700">
-            Start {unique.length} first steps <ArrowRight size={15} />
-          </button>
-        )}
         </div>
-      </div>
+      </div>}
       {err && <ErrorNote>{err}</ErrorNote>}
       {details && !collapsed && (found.checks || []).some((c) => c.why) && (
         <div className="flex flex-wrap items-center gap-1.5 text-[12.5px]">
@@ -184,46 +169,45 @@ export function Opportunities({ profile, org, goals, orgName, onStart, onOpen, c
 
       {grouped ? (
         <>
-          <Group title="Quick fixes" text="One-off fixes Oton finishes in days, each for a fixed one-time cost." count={quickOnes.length}>
-            {quickOnes.map(renderCard)}
-          </Group>
-          <Group title="Long-term goals" count={longOnes.length}
-            text="Results that take steady work. Oton keeps working toward each one and never spends more than its weekly limit. Stop any time.">
-            {longOnes.map(renderCard)}
-          </Group>
+          <Group title="Quick fixes" text="One-off fixes Oton finishes in days, each for a fixed one-time cost."
+            items={quickOnes} render={renderCard} more="quick fixes" />
+          <Group title="Long-term goals" items={longOnes} render={renderCard} more="long-term goals"
+            text="Results that take steady work. Oton keeps working toward each one and never spends more than its weekly limit. Stop any time." />
         </>
       ) : (
-        <div className="space-y-4">{shownFindings.map(renderCard)}</div>
+        <Group items={shownFindings} render={renderCard} more="findings" />
       )}
 
-      {!collapsed && (found.unlock || []).length > 0 && (
+      {(found.unlock || []).length > 0 && (
         <Unlock groups={found.unlock!} org={org} goals={goals || []} canStart={canStart} onStart={onStart} onOpen={onOpen} />
-      )}
-
-      {preview && (hiddenCount > 0 || extras.length > 0) && (
-        <button onClick={() => setExpanded(!expanded)}
-          className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-stone-300 bg-white/70 px-4 py-3 text-[13.5px] font-semibold text-brand-700 transition hover:border-stone-400 hover:bg-white">
-          {expanded ? <>Show less <ChevronUp size={15} /></> : (
-            <>
-              Show all{hiddenCount > 0 ? " findings" : ""}
-              {extras.length > 0 && <span className="font-normal text-muted">{hiddenCount > 0 ? ", plus " : ": "}{extras.join(", ")}</span>}
-              <ChevronDown size={15} />
-            </>
-          )}
-        </button>
       )}
     </section>
   );
 }
 
-function Group({ title, text, count, children }: { title: string; text: string; count: number; children: React.ReactNode }) {
+const TOP = 2;  // each section shows its top findings; the rest wait behind "Show more"
+
+/** A section of findings: its top two, then a button at its end for the rest. */
+function Group<T>({ title, text, items, render, more }: {
+  title?: string; text?: string; items: T[]; render: (x: T) => ReactNode; more: string;
+}) {
+  const [all, setAll] = useState(false);
+  const hidden = items.length - TOP;
   return (
     <div className="space-y-3">
-      <div>
-        <h3 className="flex items-center gap-2 text-[17px] font-bold">{title} <span className="rounded-full bg-stone-100 px-2 py-0.5 text-[12px] font-semibold text-stone-600">{count}</span></h3>
-        <p className="text-[13px] text-muted">{text}</p>
-      </div>
-      <div className="space-y-4">{children}</div>
+      {title && (
+        <div>
+          <h3 className="flex items-center gap-2 text-[17px] font-bold">{title} <span className="rounded-full bg-stone-100 px-2 py-0.5 text-[12px] font-semibold text-stone-600">{items.length}</span></h3>
+          {text && <p className="text-[13px] text-muted">{text}</p>}
+        </div>
+      )}
+      <div className="space-y-4">{(all ? items : items.slice(0, TOP)).map(render)}</div>
+      {hidden > 0 && (
+        <button onClick={() => setAll(!all)} aria-expanded={all}
+          className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-stone-300 bg-white/70 px-4 py-2.5 text-[13.5px] font-semibold text-brand-700 transition hover:border-stone-400 hover:bg-white">
+          {all ? <>Show fewer {more} <ChevronUp size={15} /></> : <>Show {hidden} more {more} <ChevronDown size={15} /></>}
+        </button>
+      )}
     </div>
   );
 }
