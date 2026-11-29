@@ -321,9 +321,6 @@ function TurnOn({ goal, canStart, onStart }: { goal: Campaign; canStart: boolean
   );
 }
 
-/** "Email records set" -> "email records set", so "3 of 3 email records set" reads as a sentence (keeps acronyms). */
-const lower = (x: string) => (/^[A-Z][A-Z]/.test(x) ? x : x.charAt(0).toLowerCase() + x.slice(1));
-
 /** How much they'll want to fix it (the check's 1-5 "pull"), as an impact meter. */
 function Pull({ n }: { n?: number }) {
   if (!n) return null;
@@ -366,16 +363,6 @@ function Prize({ f, goal, steps, canStart, onStart, onOpen }: {
           </span>
         </button>
       ) : <p className="relative mt-3 text-[14px] text-white/60">No goal for this yet.</p>}
-
-      {f.metric_goal && (
-        <div className="relative mt-5">
-          <div className="text-[12px] font-semibold text-white/50">After the fix</div>
-          <div className="mt-0.5 leading-snug">
-            <span className="text-[22px] font-bold text-lime-300">{f.metric_goal}</span>
-            {f.metric_name && <span className="text-[13.5px] text-white/70"> {lower(f.metric_name)}</span>}
-          </div>
-        </div>
-      )}
 
       {f.estimate && (
         <div className="relative mt-4 rounded-xl bg-lime-300/10 px-3.5 py-2.5 ring-1 ring-inset ring-lime-300/25">

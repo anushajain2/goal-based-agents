@@ -105,7 +105,7 @@ function GoalPage() {
         <div className="flex gap-2">
           {c.can_manage === false && <span className="text-xs text-muted">View only: managed by the {c.department?.name || "department"} team</span>}
           {c.can_manage !== false && c.status === "draft" && (
-            <Button variant="primary" disabled={busy} onClick={() => setStarting(true)}><Play size={15} /> Start working</Button>
+            <Button variant="primary" disabled={busy} onClick={() => setStarting(true)}><Play size={15} /> Set up AI to work on this goal</Button>
           )}
           {c.can_manage !== false && c.status === "active" && (
             <>

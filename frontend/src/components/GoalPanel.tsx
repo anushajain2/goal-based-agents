@@ -105,7 +105,7 @@ export function GoalPanel({ goal, onClose, onStart, onRemoved }: {
         </div>
 
         <div className="flex flex-wrap items-center gap-2 border-t border-line px-5 py-3">
-          {draft && onStart && <Button variant="primary" onClick={() => onStart(goal)}><Play size={15} /> Start</Button>}
+          {draft && onStart && <Button variant="primary" onClick={() => onStart(goal)}><Play size={15} /> Set up AI to work on this goal</Button>}
           <Link href={`/goals/${goal.id}`} className="inline-flex h-9 items-center gap-1 rounded-lg px-3 text-sm font-semibold text-brand-600 hover:bg-brand-50">
             Full details <ArrowRight size={14} />
           </Link>
