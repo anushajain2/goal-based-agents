@@ -2,7 +2,7 @@
 
 import { AlertTriangle, ArrowRight, Bot, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Flag, Loader2, Plug, RefreshCw, Search, ShieldCheck, TrendingUp } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { ReactNode, useEffect, useRef, useState } from "react";
 
 import { andMore, api, Campaign, CompanyProfile, Milestone, OrgInfo, Opportunity, perWeek, ScoreRow, SocialUsed, usd, useApi, Visibility } from "@/lib/api";
 import { ProfilesUsed, profileLabel } from "./SocialProfiles";
@@ -116,16 +116,9 @@ export function Opportunities({ profile, org, goals, orgName, onStart, onOpen, c
                   <h3 className="display mt-3 max-w-[40ch] text-[24px] leading-[1.15] text-red-700">{f.title}</h3>
                   {f.impact && <p className="mt-3 max-w-[62ch] text-[15px] leading-relaxed text-stone-700">{f.impact}</p>}
 
-                  <div className="mt-6 text-[12px] font-bold text-muted">What we found</div>
-                  <ul className="mt-2.5 divide-y divide-dashed divide-line">
-                    {facts.map((x, k) => (
-                      <li key={k} className="flex gap-3 py-2 text-[14px] leading-relaxed text-stone-800">
-                        <span aria-hidden className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-red-400" />
-                        <span>{x}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  {f.check === "social_performance" && <ProfilesUsed used={f.profiles || found.social} orgName={orgName} canEdit={canStart} />}
+                  <Found facts={facts}>
+                    {f.check === "social_performance" && <ProfilesUsed used={f.profiles || found.social} orgName={orgName} canEdit={canStart} />}
+                  </Found>
                 </div>
 
                 {/* The prize: what fixing it gets you, and the one move to start */}
@@ -318,6 +311,41 @@ function TurnOn({ goal, canStart, onStart }: { goal: Campaign; canStart: boolean
     <button onClick={onStart} className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-brand-600 px-3 text-[12.5px] font-semibold text-white hover:bg-brand-700">
       Turn on <ArrowRight size={13} />
     </button>
+  );
+}
+
+/** What we found, folded away so the card scans at a glance: title, why it matters, the fix. */
+function Found({ facts, children }: { facts: string[]; children?: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  if (!facts.length && !children) return null;
+  return (
+    <div className="mt-5">
+      <button onClick={() => setOpen(!open)} aria-expanded={open}
+        className="group inline-flex items-center gap-2 rounded-lg py-1 text-[13.5px] font-semibold text-stone-700 transition hover:text-ink">
+        <span className="grid h-6 w-6 place-items-center rounded-full bg-canvas ring-1 ring-inset ring-line transition group-hover:ring-stone-300">
+          <ChevronDown size={14} className={cx("transition-transform duration-200", open && "rotate-180")} />
+        </span>
+        {open ? "Hide what we found" : "What we found"}
+        {!open && facts.length > 0 && (
+          <span className="rounded-full bg-red-50 px-2 py-0.5 text-[12px] font-semibold text-red-700">
+            {facts.length} {facts.length === 1 ? "fact" : "facts"}
+          </span>
+        )}
+      </button>
+      {open && (
+        <div className="rise">
+          <ul className="mt-2 divide-y divide-dashed divide-line">
+            {facts.map((x, k) => (
+              <li key={k} className="flex gap-3 py-2 text-[14px] leading-relaxed text-stone-800">
+                <span aria-hidden className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-red-400" />
+                <span>{x}</span>
+              </li>
+            ))}
+          </ul>
+          {children}
+        </div>
+      )}
+    </div>
   );
 }
 
