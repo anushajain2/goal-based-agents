@@ -349,7 +349,9 @@ export type Opportunity = {
   metric_name?: string; metric_now?: string; metric_goal?: string; pull?: number; found_at?: string;
   profiles?: SocialUsed;
   // quick: a one-off fix for a fixed one-time cost; ongoing: a long-term goal with a weekly spending limit
-  horizon?: "quick" | "ongoing"; objective?: string; keeps_doing?: string[]; weekly_usd?: number | null;
+  horizon?: "quick" | "ongoing"; objective?: string;
+  keeps_doing?: (string | { text: string; example: string })[];  // older findings: plain text
+  weekly_usd?: number | null;
 };
 export type LaterFunction = { kind: string; name: string; when: string };
 export const SIZE_LABEL: Record<string, string> = { tiny: "1-10 people", small: "11-50 people", mid: "51-250 people", large: "250+ people" };

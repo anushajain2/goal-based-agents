@@ -392,7 +392,7 @@ function Prize({ f, goal, steps, canStart, onStart, onOpen }: {
               {multi ? "Set up AI to work on step 1" : quick ? "Fix it now" : "Set up AI to work on this goal"}
               <ArrowRight size={16} className="shrink-0 transition group-hover:translate-x-0.5" />
             </button>
-            <p className="mt-2 text-center text-[12px] text-white/50">Nothing runs until you say so.</p>
+            <p className="mt-2 text-center text-[12px] text-white/50">Nothing gets published without your final approval.</p>
           </>
         ) : null}
       </div>
@@ -422,7 +422,7 @@ function LongTermPrize({ f, goal, canStart, onStart, onOpen }: {
             <button onClick={() => onStart(goal)} className="group flex w-full items-center justify-center gap-2 rounded-xl bg-lime-300 px-3 py-3 text-[14.5px] font-bold text-ink shadow-[0_8px_24px_-8px_rgba(190,242,100,0.6)] transition hover:bg-lime-200">
               Set up AI to work on this goal <ArrowRight size={16} className="shrink-0 transition group-hover:translate-x-0.5" />
             </button>
-            <p className="mt-2 text-center text-[12px] text-white/50">Nothing runs until you say so. Stop any time.</p>
+            <p className="mt-2 text-center text-[12px] text-white/50">Nothing gets published without your final approval.</p>
           </>
         ) : null}
       </div>

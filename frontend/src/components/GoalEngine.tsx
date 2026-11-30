@@ -241,17 +241,18 @@ export function PlanStory({ goal, finding, steps }: { goal: Campaign; finding?: 
 
       <p className="flex items-start gap-2 text-[13px] text-stone-600">
         <ShieldCheck size={16} className="mt-px shrink-0 text-emerald-600" />
-        <span>Nothing runs until you say so, and you approve anything that goes out.</span>
+        <span>Nothing gets published without your final approval.</span>
       </p>
     </div>
   );
 }
 
-/** What Oton keeps doing every week for a long-term goal, then examples of what it will make. */
+type Doing = { text: string; example: string };
+
+/** What Oton keeps doing every week for a long-term goal, each with a short example of what it makes.
+ *  Both come from the company check that found the gap, so nothing is written when the dialog opens. */
 function KeepsDoing({ goal, finding }: { goal: Campaign; finding?: Opportunity }) {
-  const { a, failed } = useApproach(goal);
-  const bullets = finding?.keeps_doing?.length ? finding.keeps_doing : (a?.approaches || []).slice(0, 4).map((x) => x.name);
-  const examples = (a?.approaches || []).filter((x) => x.example).slice(0, 3);
+  const items: Doing[] = (finding?.keeps_doing || []).map((x) => (typeof x === "string" ? { text: x, example: "" } : x));
   return (
     <>
       {finding?.objective && (
@@ -260,36 +261,34 @@ function KeepsDoing({ goal, finding }: { goal: Campaign; finding?: Opportunity }
         </Section>
       )}
       <Section title="What Oton keeps doing, every week">
-        {bullets.length > 0 && (
-          <ul className="space-y-2">
-            {bullets.map((x) => (
-              <li key={x} className="flex gap-2.5 text-[15px] leading-relaxed text-ink">
-                <Check size={16} className="mt-1 shrink-0 text-brand-600" /> <span>{x}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-        {!a && !failed && (
-          <div className={cx("flex items-center gap-2 text-[13px] text-muted", bullets.length > 0 && "mt-4")}>
-            <Loader2 size={14} className="animate-spin" /> {bullets.length ? "Writing examples of what it will make…" : "Working out what it will do…"}
-          </div>
-        )}
-        {examples.length > 0 && (
-          <div className="mt-4 rounded-xl bg-white px-4 py-3.5 ring-1 ring-inset ring-line">
-            <div className="text-[12.5px] font-semibold text-muted">For example</div>
-            <ul className="mt-2 space-y-3">
-              {examples.map((x) => (
-                <li key={x.id} className="text-[14px] leading-relaxed text-stone-700">
-                  {x.what}
-                  <span className="mt-1 block border-l-2 border-brand-200 pl-3 italic text-stone-500">&ldquo;{x.example}&rdquo;</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+        {items.length > 0 ? <DoingList items={items} /> : <DoingFromPlan goal={goal} />}
       </Section>
     </>
   );
+}
+
+function DoingList({ items }: { items: Doing[] }) {
+  return (
+    <ul className="space-y-3">
+      {items.map((x) => (
+        <li key={x.text} className="flex gap-2.5">
+          <Check size={16} className="mt-1 shrink-0 text-brand-600" />
+          <div className="min-w-0">
+            <div className="text-[15px] leading-relaxed text-ink">{x.text}</div>
+            {x.example && <div className="mt-0.5 text-[13.5px] italic leading-relaxed text-stone-500">e.g. &ldquo;{x.example}&rdquo;</div>}
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** A long-term goal that didn't come from a finding: what its plan does. */
+function DoingFromPlan({ goal }: { goal: Campaign }) {
+  const { a, failed } = useApproach(goal);
+  if (failed) return <p className="text-[15px] leading-relaxed text-ink">{goal.goal_description}</p>;
+  if (!a) return <div className="flex items-center gap-2 text-[13px] text-muted"><Loader2 size={14} className="animate-spin" /> Working out what it will do…</div>;
+  return <DoingList items={a.approaches.slice(0, 4).map((x) => ({ text: x.what || x.name, example: x.example || "" }))} />;
 }
 
 export function WhatItWillDo({ goal, compact }: { goal: Campaign; compact?: boolean }) {

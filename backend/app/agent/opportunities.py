@@ -615,7 +615,10 @@ setting up analytics 2-3; a profile or listing 1-2. It runs once, for a fixed on
   ongoing: a result that only comes from steady work over months (followers and engagement, search \
 rankings, reviews, a pipeline of meetings, a community presence). Give "objective": the long-term \
 result in one line with a number (e.g. "10K+ followers across LinkedIn and X"); "keeps_doing": 3-4 \
-short things Oton will keep doing every week, in plain words; the goal's cycle_hours (how often it \
+short things Oton will keep doing every week, in plain words, each with an "example": one short sample \
+of what it makes, written as the real thing for this company's own buyers and market (a post's opening \
+line, a reply, a page title), under 20 words; "" when there's nothing to show (e.g. a weekly report); \
+the goal's cycle_hours (how often it \
 works); and "weekly_paid_usd": real money it needs each week beyond Oton's own work (ads, tools, \
 directory fees), usually 0. It runs with a weekly spending limit until they stop it.
   Choose quick when a one-off really fixes it; don't stretch a one-off into an ongoing goal.
@@ -689,8 +692,12 @@ def findings_schema(goal_schema: dict, check_keys: list[str]) -> dict:
             "sessions": {"type": "integer", "description": "quick: work sessions the fix really needs (1-6); ongoing: 0"},
             "objective": {"type": "string", "description": "ongoing: the long-term result with a number, e.g. "
                                                            "'10K+ followers across LinkedIn and X'; quick: ''"},
-            "keeps_doing": {"type": "array", "items": {"type": "string"},
-                            "description": "ongoing: 3-4 short things Oton keeps doing every week; quick: []"},
+            "keeps_doing": {"type": "array", "items": {
+                "type": "object",
+                "properties": {"text": {"type": "string", "description": "What Oton keeps doing, e.g. 'Posts 3 useful findings a week'"},
+                               "example": {"type": "string", "description": "A short sample of what it makes, for this company; '' if none"}},
+                "required": ["text", "example"], "additionalProperties": False},
+                            "description": "ongoing: 3-4 things Oton keeps doing every week; quick: []"},
             "weekly_paid_usd": {"type": "number", "description": "ongoing: real money per week beyond Oton's own work, usually 0"},
         },
         "required": ["check", "team_kind", "title", "evidence", "points", "impact", "estimate", "assumption", "confidence",
@@ -1037,7 +1044,7 @@ async def scan(claude: MeteredClaude, org_id: str, requested_by: str | None, res
             "total_usd": round(sum(m["total_usd"] for m in steps), 2) if steps else fix_usd,
             "horizon": horizon,
             "objective": str(f.get("objective") or "")[:140] if horizon == "ongoing" else "",
-            "keeps_doing": [str(x)[:140] for x in f.get("keeps_doing") or [] if str(x).strip()][:4] if horizon == "ongoing" else [],
+            "keeps_doing": _keeps_doing(f.get("keeps_doing")) if horizon == "ongoing" else [],
             "weekly_usd": weekly_usd,
         })
     fresh = {
@@ -1157,6 +1164,17 @@ CLOSEST: dict[str, list[str]] = {
     "support": ["success"], "success": ["support"], "product": ["engineering"], "hiring": ["exec", "operations"],
     "store": ["marketing"], "pr": ["marketing"], "community": ["marketing"], "partnerships": ["sales"],
 }
+
+
+def _keeps_doing(items) -> list[dict]:
+    """What a long-term goal keeps doing every week, each with a short example of what it makes."""
+    out = []
+    for x in items or []:
+        text, example = (x.get("text"), x.get("example")) if isinstance(x, dict) else (x, "")
+        text, example = str(text or "").strip()[:140], str(example or "").strip().strip('"“”')[:200]
+        if text:
+            out.append({"text": text, "example": example})
+    return out[:4]
 
 
 async def create_goal(org_id: str, requested_by: str | None, team_kind: str, goal: dict, s=None) -> str | None:

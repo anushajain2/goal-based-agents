@@ -70,7 +70,9 @@ async def test_findings_come_as_quick_fixes_or_long_term_goals(with_key, fake_si
     out = {"findings": [
         f("No analytics on the site", "quick", sessions=2, objective="ignored", keeps_doing=["ignored"]),
         f("Competitors get 25x your LinkedIn engagement", "ongoing", objective="10K+ followers across LinkedIn and X",
-          keeps_doing=["3 useful posts a week", "Reply to every comment", "Weekly take on industry news"]),
+          keeps_doing=[{"text": "3 useful posts a week", "example": '"Three pump offers. Same datasheet. One met the spec."'},
+                       {"text": "Weekly report of followers and inbound", "example": ""},
+                       "Reply to every comment"]),  # an older plain answer still reads
     ]}
     async with client() as c:
         await onboard(c, FakeAnthropic(script, scanner=lambda kw: out))
@@ -79,7 +81,10 @@ async def test_findings_come_as_quick_fixes_or_long_term_goals(with_key, fake_si
         assert quick["horizon"] == "quick" and quick["total_usd"] and quick["weekly_usd"] is None
         assert quick["objective"] == "" and quick["keeps_doing"] == []
         assert ongoing["horizon"] == "ongoing" and ongoing["objective"] == "10K+ followers across LinkedIn and X"
-        assert ongoing["keeps_doing"][0] == "3 useful posts a week"
+        assert ongoing["keeps_doing"] == [  # each with its example, made in the same run (quotes trimmed)
+            {"text": "3 useful posts a week", "example": "Three pump offers. Same datasheet. One met the spec."},
+            {"text": "Weekly report of followers and inbound", "example": ""},
+            {"text": "Reply to every comment", "example": ""}]
         assert ongoing["weekly_usd"] == 3  # daily work at the typical $0.30 a session
         goals = {g["id"]: g for g in (await c.get("/api/campaigns")).json()}
         assert goals[ongoing["goal_id"]]["weekly_cap"] == 3 and goals[ongoing["goal_id"]]["budget_total"] == 3 * 52
