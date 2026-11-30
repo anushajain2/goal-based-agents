@@ -18,17 +18,11 @@ from app.db import session_scope
 from app.main import app
 from app.models import Campaign, User, UserRequest, WhatsAppMessage, utcnow
 from app.org import goal_department
-from app.services import autonomy, policy, whatsapp
+from app.services import autonomy, whatsapp
 from tests.helpers import agent_in, org_of, sign_in_with_org
 
 NUMBER = "447700900123"
 SECRET = "test-app-secret"
-
-
-@pytest.fixture(autouse=True)
-def heads_up_on(monkeypatch):
-    """Some of these tests cover heads-ups, which are off for now (policy.HEADS_UP)."""
-    monkeypatch.setattr(policy, "HEADS_UP", True)
 
 
 def client() -> httpx.AsyncClient:

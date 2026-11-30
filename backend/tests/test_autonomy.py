@@ -21,12 +21,6 @@ from tests.fakes import FakeAnthropic
 from tests.helpers import agent_in, org_of, sign_in_with_org
 
 
-@pytest.fixture(autouse=True)
-def heads_up_on(monkeypatch):
-    """These tests cover heads-ups, which are off for now (policy.HEADS_UP)."""
-    monkeypatch.setattr(policy, "HEADS_UP", True)
-
-
 def client() -> httpx.AsyncClient:
     return httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t")
 
@@ -387,37 +381,3 @@ async def test_dont_ask_again_replaces_a_heads_up():
                 PermissionGrant.campaign_id == goal, PermissionGrant.action_type == "publish_article",
                 PermissionGrant.revoked_at.is_(None)))).scalars().all()
             assert [g.mode for g in live] == ["auto"]
-
-
-async def test_with_heads_ups_off_it_goes_out_on_its_own_or_waits_for_approval(monkeypatch):
-    monkeypatch.setattr(policy, "HEADS_UP", False)
-    async with client() as c:
-        await sign_in_with_org(c, "founder@acme.test")
-        org = await org_of(c)
-        goal = await goal_for(c, agent_in(org, "Marketing"))
-        rec = (await c.get(f"/api/campaigns/{goal}/autonomy")).json()
-        rows = [r for p in rec["presets"].values() for r in p["rows"]]
-        assert rows and all(r["mode"] != "heads_up" for r in rows)
-        balanced = {r["key"]: r for r in rec["presets"]["balanced"]["rows"]}
-        assert balanced["publish_post"]["mode"] == "ask" and "approval" in balanced["publish_post"]["why"]
-        assert balanced["engage"]["mode"] == "auto"  # what was on its own stays on its own
-        assert "heads-up" not in rec["presets"]["balanced"]["summary"] + rec["presets"]["fast"]["summary"]
-
-        # Asking for a heads-up sets "waits for approval"; an older heads-up setting asks first too.
-        r = await c.put(f"/api/campaigns/{goal}/permissions/send_message", json={"mode": "heads_up", "daily_cap": 12})
-        assert r.status_code == 200 and r.json()["permission"]["mode"] == "ask"
-        async with session_scope() as s:
-            s.add(PermissionGrant(campaign_id=goal, action_type="publish_post", mode="heads_up", daily_cap=2))
-        async with session_scope() as s:
-            assert (await policy.decide(s, goal, action_type="publish_post", app="twitter")).outcome == "ask"
-        p = perms_by_key((await c.get(f"/api/campaigns/{goal}/permissions")).json()["action_types"])
-        assert p["publish_post"]["mode"] == "ask"
-
-        # Approving the same kind unchanged a few times suggests "on its own", not a heads-up.
-        ex = await executor_for(goal, org["org"]["id"])
-        for n in range(autonomy.STREAK):
-            out = await ex.call("browser_declare_action", {"action_type": "reply", "title": f"Reply {n}", "site": "x.com",
-                                                            "content": f"A useful reply about routing ({n})"}, f"t{n}")
-            await c.post(f"/api/requests/{out.request_id}/decide", json={"decision": "approve"})
-        p = perms_by_key((await c.get(f"/api/campaigns/{goal}/permissions")).json()["action_types"])
-        assert p["reply"]["suggestion"]["mode"] == "auto"

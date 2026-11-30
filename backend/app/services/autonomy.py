@@ -51,7 +51,7 @@ from app.models import (
     UserRequest,
     utcnow,
 )
-from app.services import activity, policy
+from app.services import activity
 from app.services.events import notify
 from app.services.policy import ACTION_TYPES, domain_of
 
@@ -87,14 +87,6 @@ _ASK_WHY = {
     "other_write": "Anything that doesn't fit a known kind asks, to be safe.",
 }
 
-# Why a kind of action waits for approval while heads-ups are off (see policy.HEADS_UP).
-_APPROVAL_WHY = {
-    "reply": "Replies are public and go to real people, so each one waits for your approval.",
-    "publish_post": "Posts go out in your company's name, so each one waits for your approval.",
-    "publish_article": "Articles go out in your company's name, so each one waits for your approval.",
-    "send_message": "An email or DM can't be unsent, so each one waits for your approval.",
-}
-
 PRESETS: dict[str, dict] = {
     "cautious": {
         "label": "Cautious",
@@ -105,8 +97,6 @@ PRESETS: dict[str, dict] = {
         "label": "Balanced",
         "summary": "Low-risk, easy-to-undo work goes out on its own or after a heads-up. Money, messages, account "
                    "changes and code always ask.",
-        "summary_no_heads_up": "Low-risk, easy-to-undo work goes out on its own. Posts, replies, messages, money, "
-                               "account changes and code wait for your approval.",
         "rows": {
             "engage": Row("auto", 50, "Low risk and easy to undo. A daily limit keeps it natural and within platform limits."),
             "reply": Row("heads_up", 20, "Replies are public and go to real people, so you get a heads-up to stop any of them."),
@@ -125,8 +115,6 @@ PRESETS: dict[str, dict] = {
         "label": "Fast",
         "summary": "Most volume. Posts and replies go out on its own; messages get a heads-up. Money, account "
                    "changes and code still ask.",
-        "summary_no_heads_up": "Most volume. Posts and replies go out on their own. Messages, money, account "
-                               "changes and code wait for your approval.",
         "rows": {
             "engage": Row("auto", 100, "Low risk and easy to undo, within platform limits."),
             "reply": Row("auto", 40, "Replies go out on their own, up to a daily limit."),
@@ -201,16 +189,13 @@ async def recommend(s: AsyncSession, c: Campaign) -> dict:
         rows = []
         for k in CONFIGURABLE:
             row = p["rows"].get(k, Row("ask"))
-            if row.mode == "heads_up" and not policy.HEADS_UP:  # heads-ups are off: it waits for approval
-                row = Row("ask", why=_APPROVAL_WHY.get(k, "Waits for your approval."))
             if industry and k in _PUBLIC:
                 row = _tighten(row, "ask", f"{industry[0].upper() + industry[1:]} companies face rules on public claims, so this asks first.")
             t = ACTION_TYPES[k]
             rows.append({"key": k, "label": t.label, "description": t.description, "mode": row.mode, "daily_cap": row.cap,
                          "why": row.why, "gain": _gain(k, row), "in_plan": k in in_plan})
         rows.sort(key=lambda r: not r["in_plan"])
-        summary = p["summary"] if policy.HEADS_UP else p.get("summary_no_heads_up", p["summary"])
-        presets[key] = {"key": key, "label": p["label"], "summary": summary, "rows": rows}
+        presets[key] = {"key": key, "label": p["label"], "summary": p["summary"], "rows": rows}
     tools = {st.get("tool") for st in (c.playbook or {}).get("steps") or []} | {ch.strip().lower() for ch in c.channels or []}
     personal = [{"key": t, "label": TOOLS[t].label} for t in SOCIAL_TOOLS if t in tools and t in TOOLS]
     return {
@@ -237,7 +222,6 @@ async def clear_goal_setting(s: AsyncSession, campaign_id: str, action_type: str
 
 async def set_goal_mode(s: AsyncSession, c: Campaign, action_type: str, mode: str, *, daily_cap: int | None = None,
                         spend_limit_usd=None, granted_by: str | None = None, source: str = "user") -> None:
-    mode = policy.mode_now(mode)
     await clear_goal_setting(s, c.id, action_type)
     if mode == "never":
         s.add(ExclusionRule(campaign_id=c.id, org_id=c.org_id, kind="action_type", value=action_type))
@@ -416,14 +400,10 @@ async def suggestions(s: AsyncSession, campaign_id: str, modes: dict[str, str]) 
                 if r.status != RequestStatus.approved.value or not _lightly_edited(r):
                     break
                 streak += 1
-            if streak >= STREAK and policy.HEADS_UP:
+            if streak >= STREAK:
                 out[k] = {"mode": "heads_up", "streak": streak,
                           "reason": f"You approved the last {streak} without changing them (or only slightly). "
                                     f"Let them go out after a {HEADS_UP_MINUTES}-minute heads-up instead?"}
-            elif streak >= STREAK:
-                out[k] = {"mode": "auto", "streak": streak,
-                          "reason": f"You approved the last {streak} without changing them (or only slightly). "
-                                    "Let them go out on their own, up to a daily limit?"}
         else:
             ups = [r for r in reqs if r.auto_approve_at is not None]
             streak = 0

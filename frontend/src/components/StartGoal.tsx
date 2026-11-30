@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Check, ChevronDown, Database, ExternalLink, GitBranch, Hand, Loader2, Lock, Plug, Play, Server, X, Zap } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronDown, Clock, Database, ExternalLink, GitBranch, Hand, Loader2, Lock, Plug, Play, Server, X, Zap } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
@@ -19,9 +19,9 @@ type Need = ToolNeed & { uses: Use[] };
 /**
  * Starting goals, in three short steps:
  *   0. the plan: how each goal gets hit and what it will do (creative approaches too, by milestone),
- *   1. connect the tools they'll use, seeing for each what they do on their own and what needs an OK,
- *   2. choose how much they do without asking (a recommended preset, changeable per kind of action),
- *      see who approves (and where work is handed on), and start.
+ *   1. choose how much they do without asking (a recommended preset, changeable per kind of action, which
+ *      explains each kind of approval), and see who approves (and where work is handed on),
+ *   2. connect the tools they'll use, seeing for each what it does on its own and what needs an OK, and start.
  */
 export function StartGoal({ goals, onClose, onStarted }: { goals: Campaign[]; onClose: () => void; onStarted: () => void }) {
   const [step, setStep] = useState<0 | 1 | 2>(0);
@@ -122,9 +122,9 @@ export function StartGoal({ goals, onClose, onStarted }: { goals: Campaign[]; on
             <div className="flex items-center gap-2 text-xs font-semibold text-muted">
               <StepDot n={1} active={step === 0} done={step > 0} label="The plan" />
               <span className="h-px w-6 bg-line" />
-              <StepDot n={2} active={step === 1} done={step === 2} label="Connect tools" />
+              <StepDot n={2} active={step === 1} done={step === 2} label="Approvals" />
               <span className="h-px w-6 bg-line" />
-              <StepDot n={3} active={step === 2} done={false} label="Approvals" />
+              <StepDot n={3} active={step === 2} done={false} label="Connect tools" />
             </div>
             <h2 className="mt-1.5 truncate text-lg font-bold">{goals.length === 1 ? goals[0].name : `Start ${goals.length} goals`}</h2>
           </div>
@@ -153,13 +153,24 @@ export function StartGoal({ goals, onClose, onStarted }: { goals: Campaign[]; on
             </ul>
           ))}
 
-          {!loading && step === 1 && (
+          {!loading && step === 1 && org && (
+            <>
+              {choice && autonomies[0] && (
+                <AutonomySetup autonomy={autonomies[0]} inPlan={inPlan} choice={choice} onChange={setChoice} multiple={goals.length > 1}
+                  team={ready[goals[0].id] ? teamName(ready[goals[0].id]) : "your team"} />
+              )}
+              <h3 className="px-1 pt-1 text-[12px] font-bold text-muted">Who it asks</h3>
+              {agentIds.map((id) => <Routing key={id} agentId={id} org={org} onChanged={reloadOrg} />)}
+            </>
+          )}
+
+          {!loading && step === 2 && (
             <>
               <p className="flex items-start gap-2 text-sm text-stone-700">
                 <Lock size={15} className="mt-0.5 shrink-0 text-emerald-600" />
                 <span>
-                  Connecting a tool lets Oton use it. Anything marked <b className="text-signal-700">after your approval</b> waits for you;
-                  you choose what goes out on its own in the next step.
+                  Connecting a tool lets Oton use it, the way you chose in the last step. Anything marked
+                  <b className="text-signal-700"> needs an OK</b> still waits for a person.
                 </span>
               </p>
               {needs.length === 0 && <div className="rounded-xl border border-line bg-white px-4 py-3 text-sm">It only needs the web for now. Nothing to connect.</div>}
@@ -168,17 +179,6 @@ export function StartGoal({ goals, onClose, onStarted }: { goals: Campaign[]; on
                 <Server size={14} /> {servers.length ? `Your MCP servers: ${servers.map((s) => s.name).join(", ")}` : "Have your own tools or an MCP server?"}
                 <Link href="/settings#mcp" target="_blank" className="inline-flex items-center gap-1 font-semibold text-brand-600 hover:underline">{servers.length ? "Manage" : "Add one"} <ExternalLink size={11} /></Link>
               </div>
-            </>
-          )}
-
-          {!loading && step === 2 && org && (
-            <>
-              {choice && autonomies[0] && (
-                <AutonomySetup autonomy={autonomies[0]} inPlan={inPlan} choice={choice} onChange={setChoice} multiple={goals.length > 1}
-                  team={ready[goals[0].id] ? teamName(ready[goals[0].id]) : "your team"} />
-              )}
-              <h3 className="px-1 pt-1 text-[12px] font-bold text-muted">Who it asks</h3>
-              {agentIds.map((id) => <Routing key={id} agentId={id} org={org} onChanged={reloadOrg} />)}
               <details className="rounded-xl border border-line bg-white">
                 <summary className="cursor-pointer px-4 py-3 text-sm font-semibold">
                   {goals.length === 1 ? (goals[0].weekly_cap ? `Max ${perWeek(goals[0].weekly_cap)}` : `${usd(total)} at most, a hard limit`) : `${goals.length} goals, each with a hard spending limit`}
@@ -196,11 +196,11 @@ export function StartGoal({ goals, onClose, onStarted }: { goals: Campaign[]; on
           {step === 0 ? (
             <Button variant="primary" onClick={() => setStep(1)}>Looks good <ArrowRight size={15} /></Button>
           ) : step === 1 ? (
-            <Button variant="primary" disabled={loading} onClick={() => setStep(2)}>
-              {missing.length ? `Continue, connect ${missing.length === 1 ? "it" : "them"} later` : "Continue"} <ArrowRight size={15} />
-            </Button>
+            <Button variant="primary" disabled={loading} onClick={() => setStep(2)}>Continue <ArrowRight size={15} /></Button>
           ) : (
-            <Button variant="primary" disabled={busy} onClick={start}><Play size={15} /> {goals.length === 1 ? "Start" : `Start all ${goals.length}`}</Button>
+            <Button variant="primary" disabled={busy || loading} onClick={start}>
+              <Play size={15} /> {goals.length === 1 ? "Start" : `Start all ${goals.length}`}{missing.length ? `, connect ${missing.length === 1 ? "it" : "them"} later` : ""}
+            </Button>
           )}
         </div>
       </div>
@@ -223,7 +223,8 @@ function ToolCard({ n, browser, onChanged }: { n: Need; browser?: BrowserInfo | 
   const [form, setForm] = useState(false);
   const done = n.status !== "missing";
   const auto = n.uses.filter((u) => u.mode === "auto");
-  const asks = n.uses.filter((u) => u.mode === "ask" || u.mode === "heads_up");  // heads-ups are off for now
+  const heads = n.uses.filter((u) => u.mode === "heads_up");
+  const asks = n.uses.filter((u) => u.mode === "ask");
   const agents = [...new Set(n.uses.map((u) => u.agent))];
   const { button, help, error } = useConnect(n, browser, onChanged, typeof window !== "undefined" ? window.location.pathname : "/goals");
   const hint = connectHint(n, browser);
@@ -246,10 +247,11 @@ function ToolCard({ n, browser, onChanged }: { n: Need; browser?: BrowserInfo | 
           <Button size="sm" variant="primary" onClick={() => setForm(!form)}>Connect</Button>
         ) : button}
       </div>
-      {(auto.length > 0 || asks.length > 0) && (
+      {(auto.length > 0 || heads.length > 0 || asks.length > 0) && (
         <div className="mt-2.5 grid gap-2 pl-11 text-[12.5px]">
           {auto.length > 0 && <UseLine icon={<Zap size={12} />} tone="text-emerald-700" label="On its own" items={auto} />}
-          {asks.length > 0 && <UseLine icon={<Hand size={12} />} tone="text-signal-700" label="After your approval" items={asks} />}
+          {heads.length > 0 && <UseLine icon={<Clock size={12} />} tone="text-sky-700" label="After a heads-up" items={heads} />}
+          {asks.length > 0 && <UseLine icon={<Hand size={12} />} tone="text-signal-700" label="Needs an OK" items={asks} />}
         </div>
       )}
       {!done && form && n.kind === "github" && <div className="mt-3 pl-11"><GitHubForm onDone={() => { setForm(false); onChanged(); }} /></div>}
