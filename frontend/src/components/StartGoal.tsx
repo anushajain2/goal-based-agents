@@ -109,6 +109,10 @@ export function StartGoal({ goals, onClose, onStarted }: { goals: Campaign[]; on
     }
   }
 
+  // The finding a goal came from (on Home or the findings page): its objective and what Oton keeps doing.
+  const findings = org?.org.profile?.opportunities?.findings || [];
+  const findingFor = (id: string) => findings.find((f) => f.goal_id === id || (f.milestones || []).some((m) => m.goal_id === id));
+
   const agentIds = [...new Set(goals.map((g) => g.agent?.id).filter(Boolean))] as string[];
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true">
@@ -132,7 +136,7 @@ export function StartGoal({ goals, onClose, onStarted }: { goals: Campaign[]; on
           {error && <ErrorNote>{error}</ErrorNote>}
 
           {step === 0 && (goals.length === 1 ? (
-            <PlanStory goal={goals[0]} />
+            <PlanStory goal={goals[0]} finding={findingFor(goals[0].id)} steps={ready[goals[0].id]?.playbook?.steps || goals[0].playbook?.steps} />
           ) : (
             <ul className="space-y-2">
               {goals.map((g) => (
@@ -140,7 +144,7 @@ export function StartGoal({ goals, onClose, onStarted }: { goals: Campaign[]; on
                   <div className="flex items-center gap-2.5">
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-[13.5px] font-semibold">{g.name}</div>
-                      {g.first_deliverable && <div className="truncate text-[12px] text-muted">First week: {g.first_deliverable}</div>}
+                      <div className="truncate text-[12px] text-muted">{g.weekly_cap ? `Long-term goal, max ${perWeek(g.weekly_cap)}` : `${usd(g.budget.total)} at most`}</div>
                     </div>
                   </div>
                   <div className="mt-2"><WhatItWillDo goal={g} compact /></div>
@@ -177,7 +181,7 @@ export function StartGoal({ goals, onClose, onStarted }: { goals: Campaign[]; on
               {agentIds.map((id) => <Routing key={id} agentId={id} org={org} onChanged={reloadOrg} />)}
               <details className="rounded-xl border border-line bg-white">
                 <summary className="cursor-pointer px-4 py-3 text-sm font-semibold">
-                  {goals.length} {goals.length === 1 ? "goal" : "goals"}, {usd(total)} for the first week (a hard limit)
+                  {goals.length === 1 ? (goals[0].weekly_cap ? `Max ${perWeek(goals[0].weekly_cap)}` : `${usd(total)} at most, a hard limit`) : `${goals.length} goals, each with a hard spending limit`}
                 </summary>
                 <div className="space-y-2 border-t border-line p-3">
                   {goals.map((g) => <GoalReview key={g.id} goal={g} modeOf={ready[g.id] ? modeFor(ready[g.id]) : () => "ask"} team={ready[g.id] ? teamName(ready[g.id]) : undefined} />)}
@@ -357,9 +361,6 @@ function GoalReview({ goal, modeOf, team }: { goal: Campaign; modeOf: (k: string
         <div className="min-w-0 flex-1"><div className="truncate text-sm font-bold">{goal.name}</div><div className="text-xs text-muted">{goal.department?.name}</div></div>
         <ChevronDown size={16} className="shrink-0 rotate-180 text-muted" />
       </button>
-      {goal.first_deliverable && (
-        <p className="rounded-lg bg-brand-50 px-3 py-2 text-[13px]"><b className="text-brand-700">First week:</b> {goal.first_deliverable}</p>
-      )}
       {book && (
         <div>
           <div className="mb-2.5 text-xs font-semibold text-muted">Step by step</div>

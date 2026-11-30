@@ -1,10 +1,10 @@
 "use client";
 
-import { AlertTriangle, ArrowRight, Bot, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Flag, Loader2, Plug, RefreshCw, Search, ShieldCheck, TrendingUp } from "lucide-react";
+import { AlertTriangle, ArrowRight, Bot, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Flag, Loader2, Plug, RefreshCw, Search, TrendingUp } from "lucide-react";
 import Link from "next/link";
 import { ReactNode, useEffect, useRef, useState } from "react";
 
-import { andMore, api, Campaign, CompanyProfile, Milestone, OrgInfo, Opportunity, perWeek, ScoreRow, SocialUsed, usd, useApi, Visibility } from "@/lib/api";
+import { andMore, api, Campaign, CompanyProfile, Milestone, OrgInfo, Opportunity, ScoreRow, SocialUsed, usd, useApi, Visibility } from "@/lib/api";
 import { ProfilesUsed, profileLabel } from "./SocialProfiles";
 import { TeamTag } from "./team";
 import { cx, ErrorNote } from "./ui";
@@ -353,12 +353,9 @@ function Prize({ f, goal, steps, canStart, onStart, onOpen }: {
   f: Opportunity; goal: Campaign | undefined; steps: Milestone[]; canStart: boolean; onStart: (g: Campaign) => void; onOpen: (g: Campaign) => void;
 }) {
   const multi = steps.length > 1;
-  const price = steps[0]?.total_usd ?? goal?.budget?.total;
-  const total = f.total_usd || steps.reduce((t, m) => t + m.total_usd, 0);
-  const span = steps.reduce((t, m) => t + m.weeks, 0);
   const weekly = f.weekly_usd ?? goal?.weekly_cap ?? null;
   if (f.horizon === "ongoing" && weekly) {
-    return <LongTermPrize f={f} goal={goal} weekly={weekly} canStart={canStart} onStart={onStart} onOpen={onOpen} />;
+    return <LongTermPrize f={f} goal={goal} canStart={canStart} onStart={onStart} onOpen={onOpen} />;
   }
   const quick = f.horizon === "quick";
   return (
@@ -395,57 +392,25 @@ function Prize({ f, goal, steps, canStart, onStart, onOpen }: {
               {multi ? "Set up AI to work on step 1" : quick ? "Fix it now" : "Set up AI to work on this goal"}
               <ArrowRight size={16} className="shrink-0 transition group-hover:translate-x-0.5" />
             </button>
-            {price ? (
-              <div className="mt-3 text-center">
-                <p className="flex items-center justify-center gap-1.5 text-[14px] text-white/80">
-                  <ShieldCheck size={15} className="shrink-0 text-lime-300" />
-                  <span><b className="tabular text-[15px] font-bold text-white">{usd(price)}</b> {quick ? "one-time cost" : "budget"}, a hard limit</span>
-                </p>
-                <p className="mt-0.5 text-[13px] text-white/60">Nothing runs until you say so.</p>
-              </div>
-            ) : null}
+            <p className="mt-2 text-center text-[12px] text-white/50">Nothing runs until you say so.</p>
           </>
         ) : null}
-        {multi && <p className="mt-3 text-center text-[13px] text-white/60">The full fix: <b className="tabular font-semibold text-white/85">{usd(total)}</b> over {weeks(span)}. Go further only if it works.</p>}
       </div>
     </aside>
   );
 }
 
-/** A long-term goal: the objective, what Oton keeps doing for it, and the most it spends a week. */
-function LongTermPrize({ f, goal, weekly, canStart, onStart, onOpen }: {
-  f: Opportunity; goal: Campaign | undefined; weekly: number; canStart: boolean; onStart: (g: Campaign) => void; onOpen: (g: Campaign) => void;
+/** A long-term goal: just the objective. What Oton keeps doing and the weekly limit show when it's set up. */
+function LongTermPrize({ f, goal, canStart, onStart, onOpen }: {
+  f: Opportunity; goal: Campaign | undefined; canStart: boolean; onStart: (g: Campaign) => void; onOpen: (g: Campaign) => void;
 }) {
   const live = goal && goal.status !== "draft";
-  const week = goal?.budget?.week;
   return (
     <aside className="relative flex min-w-0 flex-col overflow-hidden bg-ink p-6 text-white md:p-7">
       <div aria-hidden className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-lime-300/20 blur-3xl" />
       <div aria-hidden className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-emerald-500/20 blur-3xl" />
       <div className="relative text-[12px] font-bold text-lime-300">Long-term goal</div>
       <div className="relative mt-2 text-[22px] font-bold leading-snug text-lime-300">{f.objective || goal?.name}</div>
-
-      {(f.keeps_doing || []).length > 0 && (
-        <div className="relative mt-5">
-          <div className="text-[12px] font-semibold text-white/50">What Oton keeps doing</div>
-          <ul className="mt-1.5 space-y-1.5">
-            {f.keeps_doing!.map((x) => (
-              <li key={x} className="flex gap-2 text-[13.5px] leading-snug text-white/85">
-                <Check size={14} className="mt-0.5 shrink-0 text-lime-300" /> <span>{x}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      <div className="relative mt-5 rounded-xl bg-white/[0.07] px-4 py-3 ring-1 ring-inset ring-white/15">
-        <div className="text-[12px] font-semibold text-white/50">Max budget</div>
-        <div className="tabular text-[20px] font-bold text-white">{perWeek(weekly)}</div>
-        <div className="mt-0.5 text-[12px] leading-snug text-white/55">
-          {live && week != null ? <>{usd(week)} spent this week. </> : null}
-          Oton never spends more than this in a week, and keeps working toward the goal until you stop it.
-        </div>
-      </div>
 
       <div className="relative mt-auto pt-6">
         {live ? (
@@ -455,7 +420,7 @@ function LongTermPrize({ f, goal, weekly, canStart, onStart, onOpen }: {
         ) : goal && canStart && goal.can_manage !== false ? (
           <>
             <button onClick={() => onStart(goal)} className="group flex w-full items-center justify-center gap-2 rounded-xl bg-lime-300 px-3 py-3 text-[14.5px] font-bold text-ink shadow-[0_8px_24px_-8px_rgba(190,242,100,0.6)] transition hover:bg-lime-200">
-              Start working toward this <ArrowRight size={16} className="shrink-0 transition group-hover:translate-x-0.5" />
+              Set up AI to work on this goal <ArrowRight size={16} className="shrink-0 transition group-hover:translate-x-0.5" />
             </button>
             <p className="mt-2 text-center text-[12px] text-white/50">Nothing runs until you say so. Stop any time.</p>
           </>

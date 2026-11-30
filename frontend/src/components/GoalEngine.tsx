@@ -1,9 +1,9 @@
 "use client";
 
-import { ArrowRight, Beaker, CheckCircle2, ChevronDown, ChevronRight, Gauge, Lightbulb, Loader2, Ruler, ShieldCheck, Sparkles, TrendingUp, XCircle } from "lucide-react";
+import { ArrowRight, Beaker, Check, CheckCircle2, ChevronRight, Gauge, Lightbulb, Loader2, Ruler, ShieldCheck, Sparkles, TrendingUp, XCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { api, Campaign, GoalApproach, GoalUpdate, Pace, timeAgo } from "@/lib/api";
+import { api, Campaign, GoalApproach, GoalUpdate, Opportunity, Pace, perWeek, PlanStep, timeAgo, usd } from "@/lib/api";
 import { cx } from "./ui";
 
 const fmt = (v: number | null | undefined) => (v == null ? "—" : Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1));
@@ -195,87 +195,100 @@ function useApproach(goal: Campaign): { a: GoalApproach | null; failed: boolean 
   return { a, failed };
 }
 
-function Part({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="flex gap-3.5">
-      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-600 text-[12px] font-bold text-white">{n}</span>
-      <div className="min-w-0 flex-1">
-        <h3 className="text-[13px] font-semibold text-muted">{title}</h3>
-        <div className="mt-2">{children}</div>
-      </div>
+    <section>
+      <h3 className="text-[13px] font-semibold text-muted">{title}</h3>
+      <div className="mt-2.5">{children}</div>
     </section>
   );
 }
 
-/** The plan shown before turning a goal on, as a short story: what you get in week 1, and the
- *  strategies it will use for this goal (each with an example of what it makes). */
-export function PlanStory({ goal }: { goal: Campaign }) {
-  const { a, failed } = useApproach(goal);
-  const [more, setMore] = useState(false);
-  const firstStep = a ? Math.min(...a.approaches.map((x) => x.milestone)) : 1;
-  const now = a ? a.approaches.filter((x) => x.milestone === firstStep) : [];
-  const later = a ? a.approaches.filter((x) => x.milestone !== firstStep) : [];
-  const top = now.slice(0, 3);
-  const rest = now.slice(3);
-  const hidden = rest.length + later.length;
+/** The plan shown before turning a goal on.
+ *  A long-term goal: what Oton keeps doing (with examples of what it makes) and the most it spends a week.
+ *  A quick fix: what Oton does to fix it, and the most it costs. */
+export function PlanStory({ goal, finding, steps }: { goal: Campaign; finding?: Opportunity; steps?: PlanStep[] }) {
+  const ongoing = !!goal.weekly_cap;
   return (
     <div className="space-y-7 py-1">
-      {goal.first_deliverable && (
-        <Part n={1} title="In week 1 you get">
-          <p className="text-[16px] font-medium leading-relaxed text-ink">{goal.first_deliverable}</p>
-        </Part>
+      {ongoing ? <KeepsDoing goal={goal} finding={finding} /> : (
+        <Section title="What Oton will do to fix this">
+          {steps && steps.length > 0 ? (
+            <ol className="space-y-2.5">
+              {steps.map((x, i) => (
+                <li key={i} className="flex gap-3 text-[15px] leading-relaxed text-ink">
+                  <span className="tabular mt-px grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-50 text-[12px] font-bold text-brand-700">{i + 1}</span>
+                  <span>{x.text}</span>
+                </li>
+              ))}
+            </ol>
+          ) : <p className="text-[15px] leading-relaxed text-ink">{goal.goal_description}</p>}
+        </Section>
       )}
 
-      {!a && !failed && (
-        <div className="flex items-center gap-2 pl-10 text-[13px] text-muted">
-          <Loader2 size={14} className="animate-spin" /> Working out how to hit this goal…
+      <Section title={ongoing ? "Max budget" : "Cost"}>
+        <div className="rounded-xl bg-white px-4 py-3.5 ring-1 ring-inset ring-line">
+          <div className="tabular text-[20px] font-bold text-ink">
+            {ongoing ? perWeek(goal.weekly_cap!) : <>{usd(goal.budget.total)} <span className="text-[15px] font-semibold text-muted">at most, one time</span></>}
+          </div>
+          <p className="mt-1 text-[13.5px] leading-relaxed text-stone-600">
+            {ongoing
+              ? <>Oton does all of this while spending less than {perWeek(goal.weekly_cap!).replace(" per week", "")} a week. When a week&apos;s limit is used up, it waits for Monday. It keeps going until you stop it.</>
+              : <>A hard limit: Oton never spends more than this on the fix. If it runs out first, work pauses and you decide.</>}
+          </p>
         </div>
-      )}
+      </Section>
 
-      {a && top.length > 0 && (
-        <Part n={goal.first_deliverable ? 2 : 1} title="How it will do it">
-          <ol className="space-y-3">
-            {top.map((x, i) => (
-              <li key={x.id} className="flex gap-3">
-                <span className="tabular mt-0.5 w-4 shrink-0 text-[14px] font-semibold text-stone-400">{i + 1}.</span>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5 text-[15px] font-semibold">
-                    {x.name}
-                    {x.creative && <span className="inline-flex items-center gap-0.5 rounded-full bg-brand-50 px-1.5 py-px text-[12px] font-semibold text-brand-700"><Sparkles size={10} /> creative</span>}
-                  </div>
-                  <p className="text-[14px] leading-relaxed text-stone-600">{x.what}</p>
-                  {x.example && <p className="mt-1 text-[13px] italic leading-relaxed text-stone-500">e.g. {x.example}</p>}
-                </div>
-              </li>
-            ))}
-          </ol>
-          {hidden > 0 && (
-            <div className="mt-3">
-              <button onClick={() => setMore(!more)} className="inline-flex items-center gap-1 text-[13px] font-semibold text-brand-700 hover:underline">
-                {more ? "Show less" : `${hidden} more ${hidden === 1 ? "idea" : "ideas"} it can try`}
-                <ChevronDown size={14} className={cx("transition", more && "rotate-180")} />
-              </button>
-              {more && (
-                <ul className="mt-2.5 space-y-2 border-l-2 border-line pl-4">
-                  {[...rest, ...later].map((x) => (
-                    <li key={x.id} className="text-[13.5px] leading-relaxed">
-                      <span className="font-semibold">{x.name}</span>
-                      {x.milestone !== firstStep && <span className="text-muted"> (only if you go further)</span>}
-                      <span className="text-stone-600">: {x.what}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          )}
-        </Part>
-      )}
-
-      <p className="flex items-start gap-2 rounded-xl bg-canvas px-4 py-3 text-[13px] text-stone-600">
+      <p className="flex items-start gap-2 text-[13px] text-stone-600">
         <ShieldCheck size={16} className="mt-px shrink-0 text-emerald-600" />
-        <span>You approve anything that goes out. It checks what&apos;s working every session and adjusts, and sends you a short update when there&apos;s news.</span>
+        <span>Nothing runs until you say so, and you approve anything that goes out.</span>
       </p>
     </div>
+  );
+}
+
+/** What Oton keeps doing every week for a long-term goal, then examples of what it will make. */
+function KeepsDoing({ goal, finding }: { goal: Campaign; finding?: Opportunity }) {
+  const { a, failed } = useApproach(goal);
+  const bullets = finding?.keeps_doing?.length ? finding.keeps_doing : (a?.approaches || []).slice(0, 4).map((x) => x.name);
+  const examples = (a?.approaches || []).filter((x) => x.example).slice(0, 3);
+  return (
+    <>
+      {finding?.objective && (
+        <Section title="The goal">
+          <p className="text-[17px] font-semibold leading-snug text-ink">{finding.objective}</p>
+        </Section>
+      )}
+      <Section title="What Oton keeps doing, every week">
+        {bullets.length > 0 && (
+          <ul className="space-y-2">
+            {bullets.map((x) => (
+              <li key={x} className="flex gap-2.5 text-[15px] leading-relaxed text-ink">
+                <Check size={16} className="mt-1 shrink-0 text-brand-600" /> <span>{x}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {!a && !failed && (
+          <div className={cx("flex items-center gap-2 text-[13px] text-muted", bullets.length > 0 && "mt-4")}>
+            <Loader2 size={14} className="animate-spin" /> {bullets.length ? "Writing examples of what it will make…" : "Working out what it will do…"}
+          </div>
+        )}
+        {examples.length > 0 && (
+          <div className="mt-4 rounded-xl bg-white px-4 py-3.5 ring-1 ring-inset ring-line">
+            <div className="text-[12.5px] font-semibold text-muted">For example</div>
+            <ul className="mt-2 space-y-3">
+              {examples.map((x) => (
+                <li key={x.id} className="text-[14px] leading-relaxed text-stone-700">
+                  {x.what}
+                  <span className="mt-1 block border-l-2 border-brand-200 pl-3 italic text-stone-500">&ldquo;{x.example}&rdquo;</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </Section>
+    </>
   );
 }
 
