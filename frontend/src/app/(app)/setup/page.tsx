@@ -11,7 +11,7 @@ import { Opportunities } from "@/components/Opportunities";
 import { GoalPanel } from "@/components/GoalPanel";
 import { StartGoal } from "@/components/StartGoal";
 import { Badge, Button, Card, cx, ErrorNote, Field, Input, Textarea } from "@/components/ui";
-import { api, Campaign, CompanyProfile, OrgInfo, SetupInfo, SetupStep, usd, useApi } from "@/lib/api";
+import { api, Campaign, CompanyProfile, OrgInfo, SetupInfo, SetupStep, useApi } from "@/lib/api";
 import { useLiteMotion } from "@/lib/motion";
 
 const SoftAurora = dynamic(() => import("@/components/reactbits/SoftAurora"), { ssr: false });
@@ -323,37 +323,15 @@ function SuggestedTeam({ info, onAdding }: { info: SetupInfo; onAdding: () => vo
   const { data: org, reload: reloadOrg } = useApi<OrgInfo>("/api/org");
   const [panel, setPanel] = useState<Campaign | null>(null);
   const [starting, setStarting] = useState<Campaign[] | null>(null);
-  const [err, setErr] = useState<string | null>(null);
   const createdIds = info.setup!.created?.goals;
   const mine = useMemo(() => {
     const created = new Set(createdIds || []);
     return (goals || []).filter((g) => created.has(g.id) || g.origin === "setup");
   }, [goals, createdIds]);
-  const oldBudgets = mine.filter((g) => g.status === "draft" && !g.budget_basis?.starter && !g.budget_basis?.milestone);
-
-  async function starterBudgets() {
-    setErr(null);
-    try {
-      await api("/api/org/setup/starter-budgets", { method: "POST" });
-      await reload();
-    } catch (e) {
-      setErr((e as Error).message);
-    }
-  }
   const refresh = () => { reload(); reloadOrg(); };
 
   return (
     <div className="space-y-6">
-      {err && <ErrorNote>{err}</ErrorNote>}
-      {oldBudgets.length > 0 && info.can_run && (
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-signal-200 bg-signal-50 px-4 py-3 text-sm">
-          <span className="min-w-0 flex-1">
-            Start small: give these goals a one-week budget first ({usd(oldBudgets.reduce((t, g) => t + g.budget.total, 0))} now), and add more once you see results.
-          </span>
-          <Button size="sm" variant="primary" onClick={starterBudgets}>Use one-week budgets</Button>
-        </div>
-      )}
-
       {/* Onboarding stays on what we found and the fixes for it. The team, the org chart and
           connecting tools live on their own pages (tools are also asked for when a goal is turned on). */}
       <Opportunities profile={info.org.profile} org={org} goals={goals} orgName={info.org.name} canStart={info.can_run}
