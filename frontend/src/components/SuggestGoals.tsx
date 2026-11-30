@@ -10,7 +10,7 @@ import { api, budgetText, Campaign, SetupInfo, usd } from "@/lib/api";
 export type SuggestGoalsHandle = { reload: () => void };
 
 /** "Suggest more goals I can set up": goals for each function (sales, marketing, product,
- *  finance…), planned from what Oton already learned about the company. Shows the run live, then
+ *  finance…), planned from what Kenway already learned about the company. Shows the run live, then
  *  the new suggestions with Turn on. */
 export const SuggestGoals = forwardRef<SuggestGoalsHandle, {
   orgName: string; goals: Campaign[] | null | undefined; canRun: boolean;
@@ -64,7 +64,7 @@ export const SuggestGoals = forwardRef<SuggestGoalsHandle, {
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-brand-600 ring-1 ring-inset ring-brand-100"><Sparkles size={18} /></span>
         <div className="min-w-0 flex-1">
           <div className="text-[15px] font-semibold">Suggest more goals I can set up</div>
-          <div className="text-[13px] text-muted">Goal ideas for each part of {orgName}: sales, marketing, product, finance and more, from what Oton learned about you. Nothing starts until you turn it on.</div>
+          <div className="text-[13px] text-muted">Goal ideas for each part of {orgName}: sales, marketing, product, finance and more, from what Kenway learned about you. Nothing starts until you turn it on.</div>
         </div>
         <button onClick={suggest} disabled={busy || working || !!busyElsewhere}
           className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60">
@@ -72,7 +72,7 @@ export const SuggestGoals = forwardRef<SuggestGoalsHandle, {
         </button>
       </div>
       {err && <div className="px-5 pb-4"><ErrorNote>{err}</ErrorNote></div>}
-      {busyElsewhere && !working && <p className="border-t border-line px-5 py-3 text-xs text-muted">Oton is checking your company right now; you can ask for goals when it&apos;s done.</p>}
+      {busyElsewhere && !working && <p className="border-t border-line px-5 py-3 text-xs text-muted">Kenway is checking your company right now; you can ask for goals when it&apos;s done.</p>}
       {working && task && (
         <div className="border-t border-line p-5">
           <RunProgress steps={task.steps} />

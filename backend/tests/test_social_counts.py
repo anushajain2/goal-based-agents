@@ -39,8 +39,8 @@ X = [  # what apidojo/tweet-scraper returns
 COMPANIES = [  # what harvestapi/linkedin-company returns for a search: its best match per name
     {"name": "Arkestro", "linkedinUrl": "https://www.linkedin.com/company/arkestro/", "website": "https://arkestro.com/",
      "originalQuery": {"search": "Arkestro"}},
-    {"name": "Oton", "linkedinUrl": "https://www.linkedin.com/company/otonai/", "website": None,
-     "originalQuery": {"search": "Oton"}},
+    {"name": "Kenway", "linkedinUrl": "https://www.linkedin.com/company/kenwayai/", "website": None,
+     "originalQuery": {"search": "Kenway"}},
     {"name": "Routeco Ltd", "linkedinUrl": "https://www.linkedin.com/company/routeco-uk/", "website": "https://routeco.co.uk",
      "originalQuery": {"search": "Routeco"}},  # same name, another company
 ]
@@ -183,8 +183,8 @@ async def test_the_social_read_puts_back_the_company_names_and_counts(apify):
 
 
 async def test_profiles_a_site_links_to_are_used_and_blank_ones_mean_none_found(apify):
-    """Real run: the model left Zycus's X blank though zycus.com links @Zycus, and left Oton's
-    LinkedIn blank because it couldn't be sure the page was Oton's."""
+    """Real run: the model left Zycus's X blank though zycus.com links @Zycus, and left Kenway's
+    LinkedIn blank because it couldn't be sure the page was Kenway's."""
     from app.agent.opportunities import read_social
 
     class Blank(FakeClaude):
@@ -208,11 +208,11 @@ async def test_profiles_a_site_links_to_are_used_and_blank_ones_mean_none_found(
 
 
 async def test_linkedin_pages_found_by_name_only_when_clearly_theirs(apify):
-    pages, cost = await social.find_linkedin_pages([("Arkestro", "arkestro.com"), ("Oton", "otonai.co"),
+    pages, cost = await social.find_linkedin_pages([("Arkestro", "arkestro.com"), ("Kenway", "kenwayai.co"),
                                                     ("Routeco", "routeco.test")])
     assert pages == {"Arkestro": "https://www.linkedin.com/company/arkestro",  # its website is arkestro.com
-                     "Oton": "https://www.linkedin.com/company/otonai"}  # no website listed; address is otonai
-    assert apify["inputs"]["harvestapi~linkedin-company"] == {"searches": ["Arkestro", "Oton", "Routeco"]}
+                     "Kenway": "https://www.linkedin.com/company/kenwayai"}  # no website listed; address is kenwayai
+    assert apify["inputs"]["harvestapi~linkedin-company"] == {"searches": ["Arkestro", "Kenway", "Routeco"]}
     assert cost == Decimal("0.001") + Decimal("0.004") * 3
 
 

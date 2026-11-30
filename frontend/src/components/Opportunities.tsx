@@ -170,13 +170,13 @@ export function Opportunities({ profile, org, goals, orgName, onStart, onOpen, c
 
       {/* Each section on its own, with its own "Show more" at its end. */}
       {quickOnes.length > 0 && (
-        <Group title="Quick fixes" text="One-off fixes Oton finishes in days, each for a fixed one-time cost."
+        <Group title="Quick fixes" text="One-off fixes Kenway finishes in days, each for a fixed one-time cost."
           items={quickOnes} render={renderCard} more="quick fixes" />
       )}
       {longOnes.length > 0 && (
         <Group title="Long-term goals" items={longOnes} render={renderCard} more="long-term goals"
           text={stepped ? "Results that take steady work, in steps. Go further only if a step works."
-            : "Results that take steady work. Oton keeps working toward each one and never spends more than its weekly limit. Stop any time."} />
+            : "Results that take steady work. Kenway keeps working toward each one and never spends more than its weekly limit. Stop any time."} />
       )}
 
       {(found.unlock || []).length > 0 && (
@@ -213,7 +213,7 @@ function Group<T>({ title, text, items, render, more }: {
   );
 }
 
-/** Connect your tools: per team, the tools that let Oton look at your own data and suggest more goals. */
+/** Connect your tools: per team, the tools that let Kenway look at your own data and suggest more goals. */
 function Unlock({ groups, org }: {
   groups: NonNullable<NonNullable<CompanyProfile["opportunities"]>["unlock"]>; org: OrgInfo | null | undefined;
   goals?: Campaign[]; canStart?: boolean; onStart?: (g: Campaign[]) => void; onOpen?: (g: Campaign) => void;
@@ -400,7 +400,7 @@ function Prize({ f, goal, steps, canStart, onStart, onOpen }: {
   );
 }
 
-/** A long-term goal: just the objective. What Oton keeps doing and the weekly limit show when it's set up. */
+/** A long-term goal: just the objective. What Kenway keeps doing and the weekly limit show when it's set up. */
 function LongTermPrize({ f, goal, canStart, onStart, onOpen }: {
   f: Opportunity; goal: Campaign | undefined; canStart: boolean; onStart: (g: Campaign) => void; onOpen: (g: Campaign) => void;
 }) {

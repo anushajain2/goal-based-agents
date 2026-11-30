@@ -2,7 +2,7 @@ import { Suspense } from "react";
 
 import { AuthForm } from "@/components/AuthForm";
 
-export const metadata = { title: "Log in · Oton" };
+export const metadata = { title: "Log in · Kenway" };
 
 export default function LoginPage() {
   return (

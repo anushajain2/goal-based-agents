@@ -53,7 +53,7 @@ function ConnectionsInner() {
     <div className="space-y-8">
       <PageHeader
         title="Connections"
-        subtitle="Connect the accounts Oton uses, once. Anything that sends, posts, pays or changes still waits for your OK."
+        subtitle="Connect the accounts Kenway uses, once. Anything that sends, posts, pays or changes still waits for your OK."
         actions={s && s.needed > 0 && <ReadyMeter connected={s.connected} needed={s.needed} />}
       />
 
@@ -66,7 +66,7 @@ function ConnectionsInner() {
         <div className="flex items-center gap-3 rounded-2xl border border-signal-200 bg-gradient-to-r from-signal-50 to-white px-4 py-3 text-[13.5px]">
           <CircleAlert size={18} className="shrink-0 text-signal-600" />
           <span><b className="font-semibold">{s.missing_live} {s.missing_live === 1 ? "tool your live goals use isn't" : "tools your live goals use aren't"} connected yet.</b>{" "}
-            <span className="text-stone-600">Oton will ask in Needs you when it gets there, or connect now.</span></span>
+            <span className="text-stone-600">Kenway will ask in Needs you when it gets there, or connect now.</span></span>
         </div>
       )}
 
@@ -179,7 +179,7 @@ function ToolRow({ t, githubSignIn, admin, browser, onChanged }: {
   );
 }
 
-/** App connections: ready out of the box with Oton's key, or with the organization's own. */
+/** App connections: ready out of the box with Kenway's key, or with the organization's own. */
 function AppsCard({ overview, admin, onChanged }: { overview?: ConnectionsOverview | null; admin: boolean; onChanged: () => void }) {
   const { data: conns, reload } = useApi<AppConnections>("/api/connections", { live: false });
   const { data: integrations, reload: reloadInt } = useApi<IntegrationInfo[]>("/api/integrations", { live: false });
@@ -223,7 +223,7 @@ function AppsCard({ overview, admin, onChanged }: { overview?: ConnectionsOvervi
           <p className="mt-0.5 text-[13px] text-muted">
             {comp?.source === "org" ? <>Using your own Composio key (····{own?.config?.key_hint as string || ""}).</>
               : comp?.enabled ? "Sign in with each app's own login page. Your accounts stay separate from every other company's."
-              : "App connections need a Composio key. Without one, Oton signs in to sites through Oton Chrome instead."}
+              : "App connections need a Composio key. Without one, Kenway signs in to sites through Kenway Chrome instead."}
           </p>
         </div>
         {admin && comp?.source === "org" && own && (
@@ -302,7 +302,7 @@ function CodeAndDataCards({ githubSignIn, admin, onChanged }: { githubSignIn: bo
 
   return (
     <div className="grid gap-3 lg:grid-cols-2">
-      {card("github", <GitBranch size={18} />, "GitHub", "On Engineering goals, Oton reads code and opens pull requests. Merging always waits for an engineer.",
+      {card("github", <GitBranch size={18} />, "GitHub", "On Engineering goals, Kenway reads code and opens pull requests. Merging always waits for an engineer.",
         githubSignIn ? (
           <div className="flex items-center gap-2">
             <Button size="sm" variant="primary" onClick={async () => { setErr(null); try { window.location.href = (await api<{ url: string }>("/api/integrations/github/sign-in")).url; } catch (e) { setErr((e as Error).message); } }}>
@@ -312,7 +312,7 @@ function CodeAndDataCards({ githubSignIn, admin, onChanged }: { githubSignIn: bo
           </div>
         ) : <Button size="sm" variant="primary" onClick={() => setOpen(open === "github" ? null : "github")}>Connect</Button>,
         <GitHubForm onDone={done} />)}
-      {card("postgres", <Database size={18} />, "Database", "On Product goals, Oton queries it read-only to explain metric changes.",
+      {card("postgres", <Database size={18} />, "Database", "On Product goals, Kenway queries it read-only to explain metric changes.",
         <Button size="sm" variant="primary" onClick={() => setOpen(open === "postgres" ? null : "postgres")}>Connect</Button>,
         <DatabaseForm onDone={done} />)}
       {err && <div className="lg:col-span-2"><ErrorNote>{err}</ErrorNote></div>}
@@ -320,7 +320,7 @@ function CodeAndDataCards({ githubSignIn, admin, onChanged }: { githubSignIn: bo
   );
 }
 
-/** After "Sign in with GitHub": pick the repository Oton works on. */
+/** After "Sign in with GitHub": pick the repository Kenway works on. */
 function RepoPicker({ onDone }: { onDone: () => void }) {
   const { data: repos, error } = useApi<{ full_name: string; private: boolean }[]>("/api/integrations/github/repos", { live: false });
   const [repo, setRepo] = useState("");
@@ -330,7 +330,7 @@ function RepoPicker({ onDone }: { onDone: () => void }) {
   return (
     <Card className="border-brand-200 p-5 ring-4 ring-brand-50">
       <div className="flex items-center gap-2 text-[15px] font-semibold"><GitBranch size={17} className="text-brand-600" /> Signed in to GitHub. Which repository?</div>
-      <p className="mt-0.5 text-[13px] text-muted">On Engineering goals, Oton will read this code and open pull requests on <code>autopilot/…</code> branches.</p>
+      <p className="mt-0.5 text-[13px] text-muted">On Engineering goals, Kenway will read this code and open pull requests on <code>autopilot/…</code> branches.</p>
       {error ? <div className="mt-3"><ErrorNote>{error}</ErrorNote></div> : !repos ? <p className="mt-3 text-muted">Loading your repositories…</p> : repos.length === 0 ? (
         <p className="mt-3 text-[13px] text-muted">No repositories you can push to. Ask for access, then sign in again.</p>
       ) : (

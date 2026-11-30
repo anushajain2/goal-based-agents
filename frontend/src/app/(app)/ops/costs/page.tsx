@@ -18,7 +18,7 @@ type Costs = {
 const money = (v: number) => (v >= 100 ? `$${v.toFixed(0)}` : v >= 1 ? `$${v.toFixed(2)}` : v >= 0.01 ? `$${v.toFixed(3)}` : `$${v.toFixed(4)}`);
 const tokens = (v: number) => (v >= 1e6 ? `${(v / 1e6).toFixed(1)}M` : v >= 1e3 ? `${(v / 1e3).toFixed(0)}k` : `${v}`);
 
-/** For the people who run this Oton: what each kind of model call costs, and which model runs it. */
+/** For the people who run this Kenway: what each kind of model call costs, and which model runs it. */
 export default function CostsPage() {
   const [days, setDays] = useState(30);
   const { data, error } = useApi<Costs>(`/api/ops/costs?days=${days}`, { live: false });
@@ -37,7 +37,7 @@ export default function CostsPage() {
           </div>
         }
       />
-      {error && <ErrorNote>{/operator|403/i.test(error) ? "Only the people who run this Oton (OPERATOR_EMAILS) can see this." : error}</ErrorNote>}
+      {error && <ErrorNote>{/operator|403/i.test(error) ? "Only the people who run this Kenway (OPERATOR_EMAILS) can see this." : error}</ErrorNote>}
       {data && (
         <>
           <div className="grid gap-3 sm:grid-cols-3">

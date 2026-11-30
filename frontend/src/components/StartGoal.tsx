@@ -109,7 +109,7 @@ export function StartGoal({ goals, onClose, onStarted }: { goals: Campaign[]; on
     }
   }
 
-  // The finding a goal came from (on Home or the findings page): its objective and what Oton keeps doing.
+  // The finding a goal came from (on Home or the findings page): its objective and what Kenway keeps doing.
   const findings = org?.org.profile?.opportunities?.findings || [];
   const findingFor = (id: string) => findings.find((f) => f.goal_id === id || (f.milestones || []).some((m) => m.goal_id === id));
 
@@ -169,7 +169,7 @@ export function StartGoal({ goals, onClose, onStarted }: { goals: Campaign[]; on
               <p className="flex items-start gap-2 text-sm text-stone-700">
                 <Lock size={15} className="mt-0.5 shrink-0 text-emerald-600" />
                 <span>
-                  Connecting a tool lets Oton use it, the way you chose in the last step. Anything marked
+                  Connecting a tool lets Kenway use it, the way you chose in the last step. Anything marked
                   <b className="text-signal-700"> needs an OK</b> still waits for a person.
                 </span>
               </p>
@@ -383,7 +383,7 @@ function GoalReview({ goal, modeOf, team }: { goal: Campaign; modeOf: (k: string
         {goal.weekly_cap ? (
           <>
             <div className="mb-1 text-xs font-semibold text-muted">Max budget: {perWeek(goal.weekly_cap)}</div>
-            <p className="text-[12.5px] text-stone-700">A long-term goal: Oton keeps working toward it every week and never spends more than {usd(goal.weekly_cap)} in a week. When a week&apos;s limit is used up, it waits for Monday. Stop it any time.</p>
+            <p className="text-[12.5px] text-stone-700">A long-term goal: Kenway keeps working toward it every week and never spends more than {usd(goal.weekly_cap)} in a week. When a week&apos;s limit is used up, it waits for Monday. Stop it any time.</p>
           </>
         ) : <>
         <div className="mb-1 text-xs font-semibold text-muted">Budget: {usd(goal.budget.total)}{goal.budget_basis?.starter ? " for the first week" : ""}, a hard limit</div>

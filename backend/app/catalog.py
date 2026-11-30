@@ -1,6 +1,6 @@
 """The tools goals usually need, and the two ways an AI employee can use each one:
 through an app connector (Composio, signed in once with the app's own login page) or by
-signing in to the website once in Oton Chrome. Custom MCP servers are listed separately.
+signing in to the website once in Kenway Chrome. Custom MCP servers are listed separately.
 """
 
 from __future__ import annotations
@@ -13,7 +13,7 @@ class Tool:
     key: str
     label: str
     app: str | None  # Composio toolkit slug
-    site: str | None  # website to sign in to in Oton Chrome
+    site: str | None  # website to sign in to in Kenway Chrome
     login_url: str | None = None
     kind: str = "app"  # "app" (connector or site), "github" or "postgres" (connected in Settings)
     via: str = ""  # "browser": always used through the website (signed in on the desktop helper)
@@ -23,8 +23,8 @@ class Tool:
 
 
 def connect_method(tool: dict, apps_enabled: bool) -> str | None:
-    """The one way Oton connects a tool: "app" (sign in on the app's own page, through Composio),
-    "site" (sign in to the website once, in Oton's browser window), "github" or "postgres"."""
+    """The one way Kenway connects a tool: "app" (sign in on the app's own page, through Composio),
+    "site" (sign in to the website once, in Kenway's browser window), "github" or "postgres"."""
     if tool.get("kind") in ("github", "postgres"):
         return tool["kind"]
     if tool.get("via") == "browser" and tool.get("site"):

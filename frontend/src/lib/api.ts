@@ -262,7 +262,7 @@ export type Autonomy = {
 };
 export type Permissions = { action_types: Permission[]; department: string | null; approvers: string[]; built_in_rules: string[]; can_edit: boolean };
 export type ConnectMethod = "app" | "site" | "github" | "postgres";
-/** Where website sign-ins happen: Oton Chrome on this computer, or the desktop helper's window. */
+/** Where website sign-ins happen: Kenway Chrome on this computer, or the desktop helper's window. */
 export type BrowserInfo = {
   where: "local" | "helper"; paired: boolean; online: boolean; device: { name: string } | null; download_url: string | null;
 };

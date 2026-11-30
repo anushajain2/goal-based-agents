@@ -117,7 +117,7 @@ function GoalsPage() {
           <Empty icon={<Target size={36} />} title={shown === "live" ? "Nothing live yet" : "Nothing here"}>
             {shown === "live"
               ? <button onClick={() => setTab("ideas")} className="font-semibold text-brand-600">See goal ideas</button>
-              : <Link href="/goals/new" className="font-semibold text-brand-600">Give Oton a goal</Link>}
+              : <Link href="/goals/new" className="font-semibold text-brand-600">Give Kenway a goal</Link>}
           </Empty>
         ) : (
           <div className="overflow-x-auto">

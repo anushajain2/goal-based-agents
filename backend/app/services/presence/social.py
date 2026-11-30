@@ -76,7 +76,7 @@ async def find_linkedin_pages(companies: list[tuple[str, str]]) -> tuple[dict[st
 
     A search returns its best match, which may be another company with the same name, so a page
     counts only if its website is the company's domain or, when it lists no website, its
-    address is the domain's name (e.g. linkedin.com/company/otonai for otonai.co)."""
+    address is the domain's name (e.g. linkedin.com/company/kenwayai for kenwayai.co)."""
     names = [n for n, _ in companies if n]
     if not names or not enabled():
         return {}, Decimal(0)

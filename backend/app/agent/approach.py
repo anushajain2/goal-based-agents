@@ -39,13 +39,13 @@ STATUSES = ("planned", "testing", "working", "dropped")
 
 VERSION = 3  # strategies in plain words, each with an example (older plans are remade before a goal starts)
 
-SYSTEM = """You decide how Oton will hit one business goal. It researches, builds lists, writes, \
+SYSTEM = """You decide how Kenway will hit one business goal. It researches, builds lists, writes, \
 designs (images, short videos and animations), sends, posts and uses the company's apps, and asks a \
 person before anything public, outgoing or paid. Think like the best person in the world at this exact \
 job, not a template.
 
 1. The approaches: the 4-6 strategies the best person in this role would actually use to hit this \
-goal, best first, each clearly tied to the goal and its number. Be concrete about what Oton will make \
+goal, best first, each clearly tied to the goal and its number. Be concrete about what Kenway will make \
 or do and about what, so the owner can picture it; include creative ideas where they fit. No spam, \
 fake engagement or misleading claims.
 For each: a name (under 6 plain words), what it does (under 25 words), an example of one real output \
@@ -60,10 +60,10 @@ stage most likely to hold the goal back at the start, and why, in one sentence.
 it on.
 
 How to write the approaches: the owner reads them before turning the goal on, often in a hurry, and \
-must understand each one on first read without knowing anything about Oton.
-- The name says what Oton will do in everyday words, like a heading in a to-do list ("Weekly post: \
+must understand each one on first read without knowing anything about Kenway.
+- The name says what Kenway will do in everyday words, like a heading in a to-do list ("Weekly post: \
 one website mistake and how to fix it"), not a catchy label ("Gap of the week").
-- What it does: one sentence that says what Oton will make or do, how often, and how it helps this \
+- What it does: one sentence that says what Kenway will make or do, how often, and how it helps this \
 goal, e.g. "Every Tuesday, a short LinkedIn post about one common website mistake we've seen at \
 companies like yours, and the fix, so founders follow you for practical advice."
 - The example is what someone would actually see: the first line of the post, the subject of the \
@@ -71,7 +71,7 @@ email, the title of the video.
 - Use the words the owner uses. Don't use internal or technical terms ("gap", "scan", "check", \
 "finding", "funnel", "anonymised", "category test", "UGC", "ICP") unless you explain them in the same \
 sentence.
-- Don't call it an AI employee, agent or lead: talk about the goal and say Oton does the work."""
+- Don't call it an AI employee, agent or lead: talk about the goal and say Kenway does the work."""
 
 
 def schema() -> dict:

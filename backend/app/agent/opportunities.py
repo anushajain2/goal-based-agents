@@ -367,7 +367,7 @@ async def read_social(claude: MeteredClaude, name: str, website: str, competitor
         data = json.loads(_texts(result.content) or "{}")
     except ValueError:
         data = {}
-    # The model sometimes writes "Oton (otonai.co)" for "Oton": put back the names as given.
+    # The model sometimes writes "Kenway (kenwayai.co)" for "Kenway": put back the names as given.
     canon = {n.lower(): n for n, _ in companies}
 
     def named(item: dict) -> dict:
@@ -596,9 +596,9 @@ channel brings visitors and customers, so they can't double down on what works. 
 up analytics with sign-up/booking events and a weekly channel report.
 - Write plainly and briefly. People skim these. The title is about this company: what it is missing \
 or getting wrong, and what that costs it, in one line (e.g. "No demo video, so visitors can't see what \
-Oton does", "No analytics, so you can't tell which channel brings customers", "7 bad reviews sit \
+Kenway does", "No analytics, so you can't tell which channel brings customers", "7 bad reviews sit \
 unanswered"). Most titles need no competitor. Bring one in only when the contrast is what makes the gap \
-matter, and then the company comes first and the competitor after (e.g. "Oton has no demo video; \
+matter, and then the company comes first and the competitor after (e.g. "Kenway has no demo video; \
 Profound shows one on its home page"), never the other way round. Sharp, but only the facts: never \
 exaggerate or invent. The points list this company's facts first and any competitor's after. The points are 2-4 short facts (who, what, how many, when), not a paragraph; \
 "impact" says in one or two plain sentences why it matters to their business (lost deals, revenue, \
@@ -607,7 +607,7 @@ risk), connecting the facts to what they sell.
 assumption, as a range. Never present a guess as a fact.
 - Fixing it: if an existing goal would fix the gap, link it by id. Otherwise propose a goal, and say \
 which kind of fix it is ("horizon"):
-  quick: a one-off piece of work Oton can finish within about two weeks, after which the gap is gone \
+  quick: a one-off piece of work Kenway can finish within about two weeks, after which the gap is gone \
 (DNS records, analytics, a comparison page, a launch video, a profile or directory listing, a clearer \
 home page headline). Give "sessions": the work sessions it really needs, counting the actual work, not \
 one per cycle: DNS records 1-2; a short video made from the website 2-4; a comparison page 2-3; \
@@ -615,11 +615,11 @@ setting up analytics 2-3; a profile or listing 1-2. It runs once, for a fixed on
   ongoing: a result that only comes from steady work over months (followers and engagement, search \
 rankings, reviews, a pipeline of meetings, a community presence). Give "objective": the long-term \
 result in one line with a number (e.g. "10K+ followers across LinkedIn and X"); "keeps_doing": 3-4 \
-short things Oton will keep doing every week, in plain words, each with an "example": one short sample \
+short things Kenway will keep doing every week, in plain words, each with an "example": one short sample \
 of what it makes, written as the real thing for this company's own buyers and market (a post's opening \
 line, a reply, a page title), under 20 words; "" when there's nothing to show (e.g. a weekly report); \
 the goal's cycle_hours (how often it \
-works); and "weekly_paid_usd": real money it needs each week beyond Oton's own work (ads, tools, \
+works); and "weekly_paid_usd": real money it needs each week beyond Kenway's own work (ads, tools, \
 directory fees), usually 0. It runs with a weekly spending limit until they stop it.
   Choose quick when a one-off really fixes it; don't stretch a one-off into an ongoing goal.
 - One finding, at least, is a long-term goal: the one this company most likely cares about most right \
@@ -635,7 +635,7 @@ their market clearly runs on it.
   The other findings can stay quick fixes.
 - A goal's steps are what a skilled person would actually do to hit that goal.
 - In anything written for people, don't call it an AI employee, agent or lead: talk about the goal \
-and say Oton does the work."""
+and say Kenway does the work."""
 
 STRUCTURE_TASK = """Measured: where {name} ({domain}) shows up for what customers search
 {visibility}
@@ -694,11 +694,11 @@ def findings_schema(goal_schema: dict, check_keys: list[str]) -> dict:
                                                            "'10K+ followers across LinkedIn and X'; quick: ''"},
             "keeps_doing": {"type": "array", "items": {
                 "type": "object",
-                "properties": {"text": {"type": "string", "description": "What Oton keeps doing, e.g. 'Posts 3 useful findings a week'"},
+                "properties": {"text": {"type": "string", "description": "What Kenway keeps doing, e.g. 'Posts 3 useful findings a week'"},
                                "example": {"type": "string", "description": "A short sample of what it makes, for this company; '' if none"}},
                 "required": ["text", "example"], "additionalProperties": False},
-                            "description": "ongoing: 3-4 things Oton keeps doing every week; quick: []"},
-            "weekly_paid_usd": {"type": "number", "description": "ongoing: real money per week beyond Oton's own work, usually 0"},
+                            "description": "ongoing: 3-4 things Kenway keeps doing every week; quick: []"},
+            "weekly_paid_usd": {"type": "number", "description": "ongoing: real money per week beyond Kenway's own work, usually 0"},
         },
         "required": ["check", "team_kind", "title", "evidence", "points", "impact", "estimate", "assumption", "confidence",
                      "metric_name", "metric_now", "metric_goal", "pull", "source_urls", "goal_id", "new_goal",
@@ -1254,7 +1254,7 @@ async def unlock_goal(s, org_id: str, requested_by: str | None, check_key: str) 
         "steps": [{"text": f"Read {label} and find: {c.how.lower()}", "action_type": "read_data", "tool": c.tool},
                   {"text": "Write a short report: what was found and what to fix first", "action_type": "create_draft", "tool": "none"},
                   {"text": "Fix or follow up on each, after your OK", "action_type": "other_write", "tool": c.tool}],
-        "why": f"Connecting {label} lets Oton check this on your own data.",
+        "why": f"Connecting {label} lets Kenway check this on your own data.",
         "first_week": f"A list of {c.title.lower()}, with what to do about each", "start_here": False, "key_results": []})
     if goal is None:
         return None

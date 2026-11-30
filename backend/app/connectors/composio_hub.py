@@ -97,8 +97,8 @@ class OwnAppNeeded(Exception):
         super().__init__(
             f"{name} can't be connected with a shared login: it needs your own {name} developer app. "
             f"Create an app in the {name} developer portal, then add it in Composio (Auth configs → {name} → your "
-            f"own OAuth 2.0 client ID and secret) and connect again: Oton uses it automatically. "
-            f"Or skip it: Oton can use {name} through the desktop helper, in your own browser.")
+            f"own OAuth 2.0 client ID and secret) and connect again: Kenway uses it automatically. "
+            f"Or skip it: Kenway can use {name} through the desktop helper, in your own browser.")
 
 
 class ComposioHub:
@@ -119,7 +119,7 @@ class ComposioHub:
         return Composio(api_key=self.api_key)
 
     def user_id(self, owner_id: str | None) -> str:
-        """Composio keeps each Oton user's connected accounts separate."""
+        """Composio keeps each Kenway user's connected accounts separate."""
         return f"autopilot-{owner_id}" if owner_id else self.settings.composio_user_id
 
     async def search_actions(self, query: str, app: str | None = None, limit: int = 8) -> list[AppAction]:

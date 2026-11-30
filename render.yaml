@@ -1,4 +1,4 @@
-# Render Blueprint: the whole hosted Oton in one file.
+# Render Blueprint: the whole hosted Kenway in one file.
 #   Dashboard -> New -> Blueprint -> pick this repo. Render creates everything below and asks
 #   for the values marked `sync: false` (they're never stored in git). See docs/DEPLOY.md.
 #
@@ -53,7 +53,7 @@ envVarGroups:
         sync: false
       - key: SMTP_PASSWORD
         sync: false
-      - key: SMTP_FROM # e.g. Oton <login@yourdomain.com>
+      - key: SMTP_FROM # e.g. Kenway <login@yourdomain.com>
         sync: false
       # Sign in with Google / GitHub (optional; callback URLs in docs/DEPLOY.md)
       - key: GOOGLE_CLIENT_ID
@@ -83,7 +83,7 @@ envVarGroups:
         sync: false
       - key: GEMINI_API_KEY
         sync: false
-      # Who runs this Oton (comma-separated emails): they see AI cost by task at /ops/costs
+      # Who runs this Kenway (comma-separated emails): they see AI cost by task at /ops/costs
       - key: OPERATOR_EMAILS
         sync: false
       # Optional per-task models, e.g. {"session_strategist": "worker"} (names in backend/app/agent/llm.py)

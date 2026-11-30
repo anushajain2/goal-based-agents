@@ -79,7 +79,7 @@ export default function OpportunitiesPage() {
 
   const findButton = canRun && found && (
     <button onClick={findMore} disabled={asking || looking || researching || otherRun}
-      title={otherRun ? "Oton is suggesting goals right now; try again in a minute" : undefined}
+      title={otherRun ? "Kenway is suggesting goals right now; try again in a minute" : undefined}
       className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60">
       {asking || looking ? <Loader2 size={16} className="animate-spin" /> : <Radar size={16} />} {looking ? "Looking…" : "Find more opportunities"}
     </button>
@@ -96,7 +96,7 @@ export default function OpportunitiesPage() {
       {researching && (
         <Card className="flex items-center gap-3 p-4 text-sm">
           <Loader2 size={16} className="animate-spin text-brand-600" />
-          <span className="flex-1">Oton is checking {info.org.name}. The findings appear here when it&apos;s done.</span>
+          <span className="flex-1">Kenway is checking {info.org.name}. The findings appear here when it&apos;s done.</span>
           <Link href="/setup" className="font-semibold text-brand-700 hover:underline">See progress</Link>
         </Card>
       )}
@@ -121,7 +121,7 @@ export default function OpportunitiesPage() {
         <Card className="flex flex-wrap items-center gap-3 p-5">
           <div className="min-w-0 flex-1">
             <div className="font-semibold">No check yet</div>
-            <div className="text-sm text-muted">Oton researches {info.org.name}, measures it against competitors and shows what you&apos;re missing out on.</div>
+            <div className="text-sm text-muted">Kenway researches {info.org.name}, measures it against competitors and shows what you&apos;re missing out on.</div>
           </div>
           {canRun && <Link href="/setup" className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700">Check my company <ArrowRight size={15} /></Link>}
         </Card>

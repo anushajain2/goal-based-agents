@@ -30,7 +30,7 @@ export function GoalPanel({ goal, onClose, onStart, onRemoved }: {
         <div className="flex items-center gap-2.5 border-b border-line px-5 py-3">
           <EmployeeAvatar size={30} />
           <div className="min-w-0 flex-1">
-            <div className="truncate text-sm font-semibold">Oton</div>
+            <div className="truncate text-sm font-semibold">Kenway</div>
             <div className="text-xs text-muted">{goal.department?.name}</div>
           </div>
           <button onClick={onClose} className="rounded p-1 text-muted hover:bg-stone-100" aria-label="Close"><X size={18} /></button>
@@ -48,7 +48,7 @@ export function GoalPanel({ goal, onClose, onStart, onRemoved }: {
             <section>
               <h3 className="mb-1.5 text-[12px] font-bold text-muted">Target</h3>
               <TargetLine goal={goal} />
-              <p className="mt-1 text-[12px] text-muted">An ongoing goal: Oton suggests a new target as results come in, and you approve it.</p>
+              <p className="mt-1 text-[12px] text-muted">An ongoing goal: Kenway suggests a new target as results come in, and you approve it.</p>
               <div className="mt-2"><TargetHistory target={goal.target} /></div>
             </section>
           )}
@@ -85,7 +85,7 @@ export function GoalPanel({ goal, onClose, onStart, onRemoved }: {
           <section>
             <h3 className="mb-1 text-[12px] font-bold text-muted">Cost</h3>
             {goal.weekly_cap ? (
-              <p className="text-[13px]">Max budget: <b>{perWeek(goal.weekly_cap)}</b>. A long-term goal: Oton keeps working toward it every week until you stop it.</p>
+              <p className="text-[13px]">Max budget: <b>{perWeek(goal.weekly_cap)}</b>. A long-term goal: Kenway keeps working toward it every week until you stop it.</p>
             ) : basis?.starter ? (
               <p className="text-[13px]">
                 <b>{usd(goal.budget.total)}</b> covers the first week (about {basis.sessions} work sessions). The whole goal would take about{" "}

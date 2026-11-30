@@ -49,7 +49,7 @@ export default function HomePage() {
   const researchBanner = researching && (
     <Link href="/setup" className="flex items-center gap-3 rounded-xl border border-brand-500/30 bg-brand-50/60 px-4 py-3 text-sm hover:bg-brand-50">
       <Sparkles size={16} className="animate-pulse text-brand-600" />
-      <span className="flex-1">Oton is researching {setup?.org.name} to find what you&apos;re missing out on.</span>
+      <span className="flex-1">Kenway is researching {setup?.org.name} to find what you&apos;re missing out on.</span>
       <span className="font-semibold text-brand-600">See progress</span>
     </Link>
   );
@@ -141,7 +141,7 @@ export default function HomePage() {
                       <EmployeeAvatar size={32} />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[14px] font-medium">{r.kind === "question" ? r.preview.question || r.title : r.title}</span>
-                        <span className="block truncate text-[12px] text-muted">{r.campaign_name || "Oton"} · {timeAgo(r.created_at)}</span>
+                        <span className="block truncate text-[12px] text-muted">{r.campaign_name || "Kenway"} · {timeAgo(r.created_at)}</span>
                       </span>
                       <Badge tone={k.tone}>{k.label}</Badge>
                       <ArrowRight size={15} className="shrink-0 text-stone-300" />
@@ -152,7 +152,7 @@ export default function HomePage() {
             ) : (
               <Card className="flex items-center gap-3 px-4 py-4 text-[14px] text-muted">
                 <span className="grid h-8 w-8 place-items-center rounded-full bg-emerald-50 text-emerald-600"><Check size={16} /></span>
-                You&apos;re all caught up. Oton will ask here before anything important.
+                You&apos;re all caught up. Kenway will ask here before anything important.
               </Card>
             )}
           </section>
@@ -229,7 +229,7 @@ export default function HomePage() {
   );
 }
 
-/** The top of Home: what Oton has done for you, or what you're missing while it sits idle, with the next move. */
+/** The top of Home: what Kenway has done for you, or what you're missing while it sits idle, with the next move. */
 // Class names for the hero (on its dark background).
 const DARK = {
   section: "bg-ink text-white", hello: "text-white/55", sub: "text-white/70", strong: "text-white", warn: "text-amber-200",
@@ -272,7 +272,7 @@ function Pulse({ lite, ov, log, hello, orgName, live, onTrack, results, actionsE
     sub = <>Each one has a goal ready to go. Nothing runs, and nothing is spent, until you turn it on.</>;
   } else {
     headline = <>Your AI team is waiting for its first goal</>;
-    sub = <>{ideas.length ? `${ideas.length} goals picked for ${orgName} are ready to turn on.` : "Pick a goal and Oton starts working on it today."}</>;
+    sub = <>{ideas.length ? `${ideas.length} goals picked for ${orgName} are ready to turn on.` : "Pick a goal and Kenway starts working on it today."}</>;
   }
 
   // Real work only (not "suggested by setup" notes or errors), and only while something is running.
@@ -339,7 +339,7 @@ function Pulse({ lite, ov, log, hello, orgName, live, onTrack, results, actionsE
               {ov.now && (
                 <Link href="/work" className={cx("mb-2 block rounded-xl px-3 py-2.5 ring-1 ring-inset transition", t.nowBox)}>
                   <span className={cx("block truncate text-[13.5px] font-semibold", t.nowTitle)}>{ov.now.title}</span>
-                  <span className={cx("block truncate text-[12px]", t.feedMeta)}>{ov.now.campaign_name || "Oton"}</span>
+                  <span className={cx("block truncate text-[12px]", t.feedMeta)}>{ov.now.campaign_name || "Kenway"}</span>
                 </Link>
               )}
               <ul className="space-y-0.5">
@@ -361,7 +361,7 @@ function Pulse({ lite, ov, log, hello, orgName, live, onTrack, results, actionsE
               <div className={cx("mb-1 flex items-center gap-2 text-[12px] font-semibold", t.panelLabel)}>
                 <span className={cx("h-2 w-2 rounded-full", t.idleDot)} /> Right now: idle
               </div>
-              <p className={cx("mb-3 text-[12.5px]", t.panelLabel)}>What Oton could be doing for {orgName} today:</p>
+              <p className={cx("mb-3 text-[12.5px]", t.panelLabel)}>What Kenway could be doing for {orgName} today:</p>
               <ul className="space-y-1.5">
                 {idle.map((goal, i) => {
                   const on = goal.status !== "draft";
@@ -413,7 +413,7 @@ function FirstRun({ onPick, org }: { onPick: (id: string) => void; org: OrgInfo 
     <div className="space-y-8">
       <div className="rounded-3xl bg-brand-600 p-10 text-white shadow-[var(--shadow-pop)]">
         <EmployeeAvatar size={56} />
-        <h1 className="mt-4 text-3xl font-bold tracking-tight">{org ? `Oton is ready to work for ${org.org.name}` : "Meet Oton"}</h1>
+        <h1 className="mt-4 text-3xl font-bold tracking-tight">{org ? `Kenway is ready to work for ${org.org.name}` : "Meet Kenway"}</h1>
         <p className="mt-2 max-w-2xl text-white/85">
           Give it a goal with a clear finish line and a budget, like &quot;book 20 qualified meetings&quot; or &quot;get 500 waitlist signups&quot;. It plans,
           does the work, asks the right people on your team before anything important, and logs every step so you always know what it did and what it cost.

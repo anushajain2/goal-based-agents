@@ -1,4 +1,4 @@
-"""Connections: Composio apps, Oton Chrome sign-ins, and system status."""
+"""Connections: Composio apps, Kenway Chrome sign-ins, and system status."""
 
 from __future__ import annotations
 
@@ -173,7 +173,7 @@ async def overview(s: AsyncSession = Depends(get_session), me: Member = Depends(
 
 
 async def browser_info(s: AsyncSession, org_id: str) -> dict:
-    """Where website sign-ins happen: Oton Chrome on this computer, or the desktop helper's window."""
+    """Where website sign-ins happen: Kenway Chrome on this computer, or the desktop helper's window."""
     if get_settings().agent_chrome_enabled:
         return {"where": "local", "paired": True, "online": True, "device": None, "download_url": None}
     return {"where": "helper", **await _helper_status(s, org_id)}
@@ -192,7 +192,7 @@ def _url(raw: str) -> str:
 
 @router.post("/browser/open")
 async def browser_open(body: UrlIn, s: AsyncSession = Depends(get_session), me: Member = Depends(current_member)):
-    """Open a page in Oton Chrome (e.g. to sign in to a site ahead of time). Hosted: in the
+    """Open a page in Kenway Chrome (e.g. to sign in to a site ahead of time). Hosted: in the
     Chrome window of the organization's desktop helper."""
     if not get_settings().agent_chrome_enabled:
         device = await send_to_helper(s, me.org_id, {"t": "open_url", "url": _url(body.url)})

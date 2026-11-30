@@ -27,7 +27,7 @@ from app.services import ledger
 
 log = logging.getLogger(__name__)
 
-# Every kind of model call Oton makes: its name, its default slot and a label for the cost view.
+# Every kind of model call Kenway makes: its name, its default slot and a label for the cost view.
 # The slot's model and effort apply unless TASK_MODELS / TASK_EFFORTS override the task.
 TASKS: dict[str, tuple[str, str]] = {
     # Strategy and planning

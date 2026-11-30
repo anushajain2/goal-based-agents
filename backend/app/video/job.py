@@ -101,6 +101,6 @@ async def _send_for_review(s, v: LaunchVideo) -> None:
     dept = await s.get(Department, department_id) if department_id else None
     emails, goal_name, dept_name = [p.email for p in people], campaign.name, dept.name if dept else "your organization"
     try:
-        await send_approval_needed(emails, "Oton", dept_name, req.title, campaign.id, goal_name)
+        await send_approval_needed(emails, "Kenway", dept_name, req.title, campaign.id, goal_name)
     except Exception:  # noqa: BLE001 - email is best effort; the inbox is the source of truth
         log.warning("approval email for video %s failed", v.id)

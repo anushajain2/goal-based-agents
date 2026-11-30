@@ -62,7 +62,7 @@ export function GoalIdeas({ org, goals, onChanged }: { org: OrgInfo | null | und
       <section className="space-y-4">
         <div>
           <h2 className="flex items-center gap-2 text-lg font-bold"><Sparkles size={17} className="text-brand-600" /> {recommended || others.length ? "More ideas" : "Goal ideas"}</h2>
-          <p className="text-sm text-muted">{USE_CASES.length} goals Oton works well on, across sales, marketing, research, fundraising, hiring and more. Pick one to set it up; you can change everything before it starts.</p>
+          <p className="text-sm text-muted">{USE_CASES.length} goals Kenway works well on, across sales, marketing, research, fundraising, hiring and more. Pick one to set it up; you can change everything before it starts.</p>
         </div>
         <ul className="grid gap-x-6 gap-y-3 border-y border-line py-4 sm:grid-cols-2 lg:grid-cols-4">
           <How icon={<CheckCircle2 size={18} />} title="You set the finish line" text="Each goal says exactly when a result counts, so you can judge the work." />

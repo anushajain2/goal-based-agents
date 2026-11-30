@@ -108,7 +108,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         <div aria-hidden className="pointer-events-none absolute -left-40 -top-40 h-[520px] w-[520px] rounded-full bg-[radial-gradient(closest-side,rgba(140,154,75,0.16),transparent)]" />
         <Link href="/" className="rise relative flex items-center gap-2.5">
           <EmployeeAvatar size={32} />
-          <span className="text-[17px] font-bold tracking-tight">Oton</span>
+          <span className="text-[17px] font-bold tracking-tight">Kenway</span>
         </Link>
 
         <div key={step} className="relative mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10">
@@ -116,7 +116,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
             <>
               <h1 className="rise text-[28px] font-bold tracking-[-0.025em]" style={delay(80)}>{signup ? "Create your account" : "Welcome back"}</h1>
               <p className="rise mt-1.5 text-[15px] text-muted" style={delay(160)}>
-                {signup ? "No password needed. Set up your first goal in a couple of minutes." : "Sign in to see what Oton has been working on."}
+                {signup ? "No password needed. Set up your first goal in a couple of minutes." : "Sign in to see what Kenway has been working on."}
               </p>
 
               {options?.google && (
@@ -143,7 +143,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
                 </Button>
               </form>
               <p className="rise mt-6 text-center text-sm text-muted" style={delay(380)}>
-                {signup ? "Already have an account?" : "New to Oton?"}{" "}
+                {signup ? "Already have an account?" : "New to Kenway?"}{" "}
                 <Link href={`/${signup ? "login" : "signup"}${params.get("next") ? `?next=${encodeURIComponent(next)}` : ""}`} className="font-semibold text-brand-600 hover:underline">
                   {signup ? "Sign in" : "Create an account"}
                 </Link>
@@ -165,7 +165,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
                 <div className="mt-3 flex gap-2.5 rounded-lg border border-signal-200 bg-signal-50 p-3 text-sm text-signal-900">
                   <Terminal size={16} className="mt-0.5 shrink-0" />
                   <span>
-                    Email sending isn&apos;t set up yet, so your code is shown in the <b>terminal where Oton is running</b>. It expires in 10
+                    Email sending isn&apos;t set up yet, so your code is shown in the <b>terminal where Kenway is running</b>. It expires in 10
                     minutes.
                   </span>
                 </div>
@@ -203,7 +203,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
 
           {step === "name" && (
             <>
-              <h1 className="rise text-[28px] font-bold tracking-[-0.025em]">Welcome to Oton</h1>
+              <h1 className="rise text-[28px] font-bold tracking-[-0.025em]">Welcome to Kenway</h1>
               <p className="rise mt-1.5 text-[15px] text-muted" style={delay(80)}>One last thing: what should we call you?</p>
               <form onSubmit={saveName} className="rise mt-6 space-y-4" style={delay(160)}>
                 <Field label="Your name">
@@ -223,7 +223,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   );
 }
 
-/** The right half: the homepage's aurora, one line on what Oton does, and a scan playing out on a website. */
+/** The right half: the homepage's aurora, one line on what Kenway does, and a scan playing out on a website. */
 function AuthShowcase({ signup }: { signup: boolean }) {
   const lite = useLiteMotion();
   return (

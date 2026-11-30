@@ -1,4 +1,4 @@
-# Oton video worker: the backend plus the launch-video renderer (video/: Node, Remotion, Chrome).
+# Kenway video worker: the backend plus the launch-video renderer (video/: Node, Remotion, Chrome).
 # Built from the repository root (it needs backend/ and video/):
 #   docker build -f backend/Dockerfile.video -t autopilot-video .
 #   docker run -e DATABASE_URL=... -e ANTHROPIC_API_KEY=... autopilot-video

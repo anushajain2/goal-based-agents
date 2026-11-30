@@ -95,7 +95,7 @@ def schema() -> dict:
                     "required": ["bg", "fg", "accent", "accent2", "muted", "dark"], "additionalProperties": False},
         "scenes": {"type": "array", "items": scene},
         "share_copy": {"type": "string"},
-        "title": {"type": "string", "description": "A short name for this video, e.g. 'Oton launch video'"},
+        "title": {"type": "string", "description": "A short name for this video, e.g. 'Kenway launch video'"},
     }, "required": ["bpm", "tone", "palette", "scenes", "share_copy", "title"], "additionalProperties": False}}
 
 

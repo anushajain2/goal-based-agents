@@ -160,9 +160,9 @@ export function HowItsGoing({ c, update }: { c: Campaign; update?: { u: GoalUpda
         </div>
       </div>
       <div className="space-y-4">
-        {update ? <UpdateCard u={update.u} who="Oton" at={update.at} className="shadow-[var(--shadow-card)]" /> : (
+        {update ? <UpdateCard u={update.u} who="Kenway" at={update.at} className="shadow-[var(--shadow-card)]" /> : (
           <div className="rounded-xl border border-dashed border-line bg-white p-3.5 text-[12.5px] text-muted">
-            Oton posts a short update here when there&apos;s news: what it measured, what it learned, and what it&apos;s changing.
+            Kenway posts a short update here when there&apos;s news: what it measured, what it learned, and what it&apos;s changing.
           </div>
         )}
         <div className="rounded-2xl border border-line bg-white p-4 shadow-[var(--shadow-card)]">
@@ -175,7 +175,7 @@ export function HowItsGoing({ c, update }: { c: Campaign; update?: { u: GoalUpda
   );
 }
 
-/** In the start flow: what Oton will do, before anyone turns it on. */
+/** In the start flow: what Kenway will do, before anyone turns it on. */
 /** How the goal gets hit, made on first look (once per goal). */
 const APPROACH_VERSION = 3;  // keep in step with backend/app/agent/approach.py
 
@@ -205,14 +205,14 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 /** The plan shown before turning a goal on.
- *  A long-term goal: what Oton keeps doing (with examples of what it makes) and the most it spends a week.
- *  A quick fix: what Oton does to fix it, and the most it costs. */
+ *  A long-term goal: what Kenway keeps doing (with examples of what it makes) and the most it spends a week.
+ *  A quick fix: what Kenway does to fix it, and the most it costs. */
 export function PlanStory({ goal, finding, steps }: { goal: Campaign; finding?: Opportunity; steps?: PlanStep[] }) {
   const ongoing = !!goal.weekly_cap;
   return (
     <div className="space-y-7 py-1">
       {ongoing ? <KeepsDoing goal={goal} finding={finding} /> : (
-        <Section title="What Oton will do to fix this">
+        <Section title="What Kenway will do to fix this">
           {steps && steps.length > 0 ? (
             <ol className="space-y-2.5">
               {steps.map((x, i) => (
@@ -233,8 +233,8 @@ export function PlanStory({ goal, finding, steps }: { goal: Campaign; finding?: 
           </div>
           <p className="mt-1 text-[13.5px] leading-relaxed text-stone-600">
             {ongoing
-              ? <>Oton does all of this while spending less than {perWeek(goal.weekly_cap!).replace(" per week", "")} a week. When a week&apos;s limit is used up, it waits for Monday. It keeps going until you stop it.</>
-              : <>A hard limit: Oton never spends more than this on the fix. If it runs out first, work pauses and you decide.</>}
+              ? <>Kenway does all of this while spending less than {perWeek(goal.weekly_cap!).replace(" per week", "")} a week. When a week&apos;s limit is used up, it waits for Monday. It keeps going until you stop it.</>
+              : <>A hard limit: Kenway never spends more than this on the fix. If it runs out first, work pauses and you decide.</>}
           </p>
         </div>
       </Section>
@@ -249,7 +249,7 @@ export function PlanStory({ goal, finding, steps }: { goal: Campaign; finding?: 
 
 type Doing = { text: string; example: string };
 
-/** What Oton keeps doing every week for a long-term goal, each with a short example of what it makes.
+/** What Kenway keeps doing every week for a long-term goal, each with a short example of what it makes.
  *  Both come from the company check that found the gap, so nothing is written when the dialog opens. */
 function KeepsDoing({ goal, finding }: { goal: Campaign; finding?: Opportunity }) {
   const items: Doing[] = (finding?.keeps_doing || []).map((x) => (typeof x === "string" ? { text: x, example: "" } : x));
@@ -260,7 +260,7 @@ function KeepsDoing({ goal, finding }: { goal: Campaign; finding?: Opportunity }
           <p className="text-[17px] font-semibold leading-snug text-ink">{finding.objective}</p>
         </Section>
       )}
-      <Section title="What Oton keeps doing, every week">
+      <Section title="What Kenway keeps doing, every week">
         {items.length > 0 ? <DoingList items={items} /> : <DoingFromPlan goal={goal} />}
       </Section>
     </>
