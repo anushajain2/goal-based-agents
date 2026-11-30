@@ -6,6 +6,10 @@ import { useCallback, useEffect, useState } from "react";
 import { api, Campaign, Mode, Permission, Permissions, PlanStep, Playbook, TOOL_LABELS, usd } from "@/lib/api";
 import { cx, ErrorNote } from "./ui";
 
+/** Heads-ups (goes out after a short wait unless stopped) are off for now, as on the server
+ *  (policy.HEADS_UP): an action either goes out on its own or waits for approval. */
+export const HEADS_UP = false;
+
 /** Plain words for each mode, used everywhere so people learn one vocabulary. */
 export const MODE_WORDS: Record<Mode, { short: string; long: (team: string) => string }> = {
   auto: { short: "On its own", long: () => "Does this on its own" },
@@ -36,7 +40,7 @@ const MODE_ON: Record<Mode, string> = {
 export function modesFor(p: { key: string; default: "auto" | "ask" }): Mode[] {
   if (p.default === "auto") return ["auto", "never"];
   if (p.key === "spend_money") return ["ask", "auto", "never"];
-  return ["ask", "heads_up", "auto", "never"];
+  return HEADS_UP ? ["ask", "heads_up", "auto", "never"] : ["ask", "auto", "never"];
 }
 
 /** What a step of the plan does: its kind of action's mode, except where it always asks on
@@ -283,8 +287,8 @@ export function PermissionsEditor({ perms, onChange, busy }: { perms: Permission
     { mode: "never", title: "Never does", hint: "Blocked outright, whatever it thinks." },
   ];
   return (
-    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-      {groups.map((g) => {
+    <div className={cx("grid gap-3 sm:grid-cols-2", HEADS_UP ? "xl:grid-cols-4" : "xl:grid-cols-3")}>
+      {groups.filter((g) => HEADS_UP || g.mode !== "heads_up").map((g) => {
         const items = perms.action_types.filter((p) => p.mode === g.mode);
         return (
           <div key={g.mode} className="rounded-xl border border-line bg-white">

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Check, ChevronDown, Clock, Database, ExternalLink, GitBranch, Hand, Loader2, Lock, Plug, Play, Server, X, Zap } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronDown, Database, ExternalLink, GitBranch, Hand, Loader2, Lock, Plug, Play, Server, X, Zap } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
@@ -158,8 +158,8 @@ export function StartGoal({ goals, onClose, onStarted }: { goals: Campaign[]; on
               <p className="flex items-start gap-2 text-sm text-stone-700">
                 <Lock size={15} className="mt-0.5 shrink-0 text-emerald-600" />
                 <span>
-                  Connecting a tool lets Oton use it. Anything marked <b className="text-signal-700">needs an OK</b> still waits for a person;
-                  you choose how much goes out on its own in the next step.
+                  Connecting a tool lets Oton use it. Anything marked <b className="text-signal-700">after your approval</b> waits for you;
+                  you choose what goes out on its own in the next step.
                 </span>
               </p>
               {needs.length === 0 && <div className="rounded-xl border border-line bg-white px-4 py-3 text-sm">It only needs the web for now. Nothing to connect.</div>}
@@ -223,8 +223,7 @@ function ToolCard({ n, browser, onChanged }: { n: Need; browser?: BrowserInfo | 
   const [form, setForm] = useState(false);
   const done = n.status !== "missing";
   const auto = n.uses.filter((u) => u.mode === "auto");
-  const heads = n.uses.filter((u) => u.mode === "heads_up");
-  const asks = n.uses.filter((u) => u.mode === "ask");
+  const asks = n.uses.filter((u) => u.mode === "ask" || u.mode === "heads_up");  // heads-ups are off for now
   const agents = [...new Set(n.uses.map((u) => u.agent))];
   const { button, help, error } = useConnect(n, browser, onChanged, typeof window !== "undefined" ? window.location.pathname : "/goals");
   const hint = connectHint(n, browser);
@@ -237,7 +236,8 @@ function ToolCard({ n, browser, onChanged }: { n: Need; browser?: BrowserInfo | 
         <div className="min-w-0 flex-1">
           <div className="text-sm font-semibold">{n.label}</div>
           <div className="truncate text-xs text-muted">
-            {agents.length ? `For ${agents.join(", ")}` : "One of the channels you picked"}{!done && hint ? ` · ${hint}` : ""}
+            {[agents.length > 1 ? `Used by ${andList(agents)}` : agents.length ? "" : "One of the channels you picked", !done ? hint : ""]
+              .filter(Boolean).join(" · ")}
           </div>
         </div>
         {done ? (
@@ -246,11 +246,10 @@ function ToolCard({ n, browser, onChanged }: { n: Need; browser?: BrowserInfo | 
           <Button size="sm" variant="primary" onClick={() => setForm(!form)}>Connect</Button>
         ) : button}
       </div>
-      {(auto.length > 0 || heads.length > 0 || asks.length > 0) && (
-        <div className="mt-2 grid gap-1 pl-11 text-[12.5px]">
+      {(auto.length > 0 || asks.length > 0) && (
+        <div className="mt-2.5 grid gap-2 pl-11 text-[12.5px]">
           {auto.length > 0 && <UseLine icon={<Zap size={12} />} tone="text-emerald-700" label="On its own" items={auto} />}
-          {heads.length > 0 && <UseLine icon={<Clock size={12} />} tone="text-sky-700" label="After a heads-up" items={heads} />}
-          {asks.length > 0 && <UseLine icon={<Hand size={12} />} tone="text-signal-700" label="Needs an OK" items={asks} />}
+          {asks.length > 0 && <UseLine icon={<Hand size={12} />} tone="text-signal-700" label="After your approval" items={asks} />}
         </div>
       )}
       {!done && form && n.kind === "github" && <div className="mt-3 pl-11"><GitHubForm onDone={() => { setForm(false); onChanged(); }} /></div>}
@@ -262,15 +261,26 @@ function ToolCard({ n, browser, onChanged }: { n: Need; browser?: BrowserInfo | 
 }
 
 function UseLine({ icon, tone, label, items }: { icon: React.ReactNode; tone: string; label: string; items: Use[] }) {
-  const shown = items.slice(0, 2);
+  const shown = items.slice(0, 3);
   return (
-    <div className="flex gap-1.5">
-      <span className={cx("inline-flex shrink-0 items-center gap-1 font-semibold", tone)}>{icon} {label}:</span>
-      <span className="min-w-0 text-stone-700">
-        {shown.map((u) => u.text).join(", ")}{items.length > 2 ? `, and ${items.length - 2} more` : ""}
-      </span>
+    <div>
+      <div className={cx("inline-flex items-center gap-1 font-semibold", tone)}>{icon} {label}</div>
+      <ul className="mt-0.5 space-y-0.5 text-stone-700">
+        {shown.map((u) => <li key={u.text} className="flex gap-1.5"><span className="text-stone-400">·</span>{shortStep(u.text)}</li>)}
+        {items.length > 3 && <li className="pl-3 text-muted">and {items.length - 3} more</li>}
+      </ul>
     </div>
   );
+}
+
+/** A plan step as a short line: the examples were already shown with the plan, so they're left out here. */
+export function shortStep(text: string): string {
+  const cut = text.split(/,?\s+(?:such as|e\.g\.|for example)\s|\s\(/i)[0];
+  return cut.trim().replace(/[.,;:]+$/, "");
+}
+
+function andList(xs: string[]): string {
+  return xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`;
 }
 
 /** One team's work: who it asks, and (for product work) where its PRDs go. All changeable here. */

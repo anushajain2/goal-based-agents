@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from app.services.policy import ACTION_TYPES
+from app.services.policy import ACTION_TYPES, mode_now
 from app.services.rule_check import BUILT_IN_RULES
 
 SYSTEM_PROMPT = f"""You are Oton, an AI employee hired by an early-stage founder or agency owner. \
@@ -183,8 +183,9 @@ def campaign_brief(
 
 
 def _grant_words(g) -> str:
-    mode = {"auto": "on its own", "heads_up": "after a heads-up", "ask": "always asks"}.get(g.mode or "auto", "on its own")
-    cap = f", up to {g.daily_cap} a day" if g.daily_cap and (g.mode or "auto") != "ask" else ""
+    now = mode_now(g.mode)
+    mode = {"auto": "on its own", "heads_up": "after a heads-up", "ask": "always asks"}.get(now, "on its own")
+    cap = f", up to {g.daily_cap} a day" if g.daily_cap and now != "ask" else ""
     return f"{g.action_type}{' on ' + g.scope if g.scope else ''} ({mode}{cap})"
 
 

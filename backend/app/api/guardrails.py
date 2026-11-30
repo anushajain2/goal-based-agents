@@ -18,7 +18,7 @@ from app.api.serializers import grant_json
 from app.db import get_session
 from app.models import Agent, Campaign, Department, ExclusionRule, PermissionGrant, utcnow
 from app.org import Member, current_member, get_goal, goal_department, require_admin
-from app.services import activity
+from app.services import activity, policy
 from app.services.events import notify
 from app.services.policy import ACTION_TYPES
 from app.services.rule_check import BUILT_IN_RULES
@@ -159,6 +159,7 @@ async def add_grant(body: GrantIn, s: AsyncSession = Depends(get_session), me: M
         raise HTTPException(400, "A spending permission needs a per-action limit")
     if body.action_type == "spend_money" and body.mode == "heads_up":
         raise HTTPException(400, "Spending asks first, or goes ahead under a per-action limit; it has no heads-up.")
+    body.mode = policy.mode_now(body.mode)  # heads-ups off: it waits for approval
     department_id = None if body.campaign_id else body.department_id
     await _check_scope(s, me, body.campaign_id, department_id)
     g = PermissionGrant(org_id=me.org_id, owner_id=me.user.id, granted_by=me.user.id, campaign_id=body.campaign_id,

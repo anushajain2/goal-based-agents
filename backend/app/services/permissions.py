@@ -12,6 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import ExclusionRule, PermissionGrant
+from app.services import policy
 from app.services.policy import ACTION_TYPES, applies_to, strictest
 
 LEVEL_ORDER = {"goal": 0, "department": 1, "org": 2}
@@ -42,10 +43,10 @@ async def effective(s: AsyncSession, campaign_id: str, *, with_suggestions: bool
         unscoped = [g for g in mine if not g.scope]
         if t.default == "ask" and unscoped:
             g = strictest(unscoped)
-            item.update(mode=g.mode or "auto", set_at=_level(g), daily_cap=g.daily_cap, source=g.source,
+            item.update(mode=policy.mode_now(g.mode), set_at=_level(g), daily_cap=g.daily_cap, source=g.source,
                         spend_limit_usd=float(g.spend_limit_usd) if g.spend_limit_usd is not None else None)
-        item["only_on"] = sorted({g.scope for g in mine if g.scope and (g.mode or "auto") != "ask"})
-        item["asks_on"] = sorted({g.scope for g in mine if g.scope and g.mode == "ask"})
+        item["only_on"] = sorted({g.scope for g in mine if g.scope and policy.mode_now(g.mode) != "ask"})
+        item["asks_on"] = sorted({g.scope for g in mine if g.scope and policy.mode_now(g.mode) == "ask"})
         never = [r for r in rules if r.value == t.key]
         if never:  # a "never" rule always wins, wherever it was set
             r = min(never, key=lambda r: LEVEL_ORDER[_level(r)])

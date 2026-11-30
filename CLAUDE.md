@@ -21,3 +21,11 @@ Don't bring back milestones (a quick step 1, then longer steps) for long-term go
 Older findings saved with milestones still display. At least one finding should be long-term,
 chosen from evidence of what the company cares about (see `STRUCTURE_SYSTEM` in
 `backend/app/agent/opportunities.py`).
+
+### Heads-ups are off for now (decided 2026-11-30)
+
+An action either goes out **on its own** or waits for **your approval**. The heads-up mode (goes out
+after a short wait unless stopped) stays in the code but is switched off: `HEADS_UP` in
+`backend/app/services/policy.py` (env `AUTOPILOT_HEADS_UP=1`) and in `frontend/src/components/GoalPlan.tsx`.
+While off, a heads-up setting asks first, presets use "waits for approval" where they had a heads-up,
+and earned-trust suggestions offer "on its own". Don't offer heads-ups in new UI until the owner asks.

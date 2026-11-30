@@ -27,7 +27,8 @@ def step_schema() -> dict:
     return {
         "type": "object",
         "properties": {
-            "text": {"type": "string", "description": "One plain sentence: what it does in this step"},
+            "text": {"type": "string", "description": "What it does in this step, in one short plain sentence (under 15 words), "
+                                                    "with no examples: those are shown elsewhere"},
             "action_type": {"type": "string", "enum": list(ACTION_TYPES)},
             "tool": {"type": "string", "enum": TOOL_CHOICES},
         },

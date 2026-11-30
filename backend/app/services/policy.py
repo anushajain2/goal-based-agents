@@ -24,6 +24,8 @@ On top of the defaults:
 
 from __future__ import annotations
 
+import os
+
 import re
 from dataclasses import dataclass
 from datetime import timedelta
@@ -94,6 +96,16 @@ READ_ONLY = {"research", "read_data"}
 
 # Grant modes, loosest first. The strictest applicable one wins.
 GRANT_MODES = ("auto", "heads_up", "ask")
+
+# Heads-ups (going out after a short wait unless stopped) are off for now: an action either goes
+# out on its own or waits for approval. Off, a heads-up setting asks first. AUTOPILOT_HEADS_UP=1 turns them on.
+HEADS_UP = os.environ.get("AUTOPILOT_HEADS_UP", "") == "1"
+
+
+def mode_now(mode: str | None) -> str:
+    """The mode that applies today: a heads-up asks first while heads-ups are off."""
+    mode = mode or "auto"
+    return "ask" if mode == "heads_up" and not HEADS_UP else mode
 _STRICTNESS = {m: i for i, m in enumerate(GRANT_MODES)}
 
 
@@ -279,7 +291,7 @@ async def decide(
     grant = await find_grant(session, campaign_id, action_type, app or (domain_of(site) if site else None), est_spend_usd)
     if not grant:
         return Decision("ask", action_type, "Needs your approval.")
-    mode = grant.mode or "auto"
+    mode = mode_now(grant.mode)
     if mode == "ask":
         why = {"downgrade": "It was stopped or flagged recently, so it asks first again.",
                "personal": "This is a personal account, so it always asks first."}.get(grant.source or "", "Set to ask first.")
