@@ -96,8 +96,8 @@ export function Opportunities({ profile, org, goals, orgName, onStart, onOpen, c
                 {/* The problem, and the proof */}
                 <div className="min-w-0 p-6 md:p-7">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-canvas px-2.5 py-1 text-[12px] font-semibold text-stone-700 ring-1 ring-inset ring-line">
-                      <AlertTriangle size={12} className="text-red-600" /> Gap
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-2.5 py-1 text-[12px] font-semibold text-red-700 ring-1 ring-inset ring-red-100">
+                      <AlertTriangle size={12} /> Gap
                     </span>
                     <Pull n={f.pull} />
                     <span className="text-[12px] font-medium text-stone-400">{CONFIDENCE[f.confidence]}</span>
@@ -359,38 +359,39 @@ function Prize({ f, goal, steps, canStart, onStart, onOpen }: {
   }
   const quick = f.horizon === "quick";
   return (
-    <aside className="relative flex min-w-0 flex-col overflow-hidden border-t border-line bg-brand-50/70 p-6 md:p-7 lg:border-l lg:border-t-0">
-      <div className="relative text-[12px] font-bold text-brand-700">{multi ? "The goal for step 1" : quick ? "Quick fix" : "The goal that fixes it"}</div>
+    <aside className="relative flex min-w-0 flex-col overflow-hidden bg-brand-900 p-6 text-white md:p-7">
+      <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-lime-300/10 blur-3xl" />
+      <div className="relative text-[12px] font-bold text-lime-300">{multi ? "The goal for step 1" : quick ? "Quick fix" : "The goal that fixes it"}</div>
 
       {goal ? (
         <button onClick={() => onOpen(goal)}
-          className="group relative mt-3 flex w-full items-start gap-3 rounded-2xl bg-white p-4 text-left ring-1 ring-inset ring-line transition hover:ring-brand-300">
+          className="group relative mt-3 flex w-full items-start gap-3 rounded-2xl bg-white/[0.06] p-4 text-left ring-1 ring-inset ring-white/10 transition hover:bg-white/[0.1]">
           <span className="min-w-0">
-            <span className="block text-[16px] font-semibold leading-snug text-ink">{goal.name}</span>
-            <span className="mt-1 inline-flex items-center gap-0.5 text-[12px] text-muted transition group-hover:text-ink">See the plan <ChevronRight size={12} /></span>
+            <span className="block text-[16px] font-semibold leading-snug text-white">{goal.name}</span>
+            <span className="mt-1 inline-flex items-center gap-0.5 text-[12px] text-white/55 transition group-hover:text-white/85">See the plan <ChevronRight size={12} /></span>
           </span>
         </button>
-      ) : <p className="relative mt-3 text-[14px] text-muted">No goal for this yet.</p>}
+      ) : <p className="relative mt-3 text-[14px] text-white/60">No goal for this yet.</p>}
 
       {f.estimate && (
-        <div className="relative mt-4 rounded-xl bg-white px-3.5 py-2.5 ring-1 ring-inset ring-line">
-          <div className="text-[14px] font-semibold leading-snug text-ink">{f.estimate}</div>
-          {f.assumption && <div className="mt-0.5 text-[12px] leading-snug text-muted">{f.assumption}</div>}
+        <div className="relative mt-4 rounded-xl bg-white/[0.06] px-3.5 py-2.5 ring-1 ring-inset ring-white/10">
+          <div className="text-[14px] font-semibold leading-snug text-white">{f.estimate}</div>
+          {f.assumption && <div className="mt-0.5 text-[12px] leading-snug text-white/55">{f.assumption}</div>}
         </div>
       )}
 
       <div className="relative mt-auto pt-6">
         {goal && goal.status !== "draft" ? (
-          <button onClick={() => onOpen(goal)} className="flex w-full items-center justify-center gap-2 rounded-xl bg-white py-3 text-[14px] font-semibold text-brand-700 ring-1 ring-inset ring-brand-200 transition hover:ring-brand-300">
+          <button onClick={() => onOpen(goal)} className="flex w-full items-center justify-center gap-2 rounded-xl bg-lime-300/15 py-3 text-[14px] font-semibold text-lime-200 ring-1 ring-inset ring-lime-300/30 transition hover:bg-lime-300/20">
             <span className="signal-dot" /> AI is working on this goal
           </button>
         ) : goal && canStart && goal.can_manage !== false ? (
           <>
-            <button onClick={() => onStart(goal)} className="group flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-3 py-3 text-[14.5px] font-bold text-white shadow-sm transition hover:bg-brand-700">
+            <button onClick={() => onStart(goal)} className="group flex w-full items-center justify-center gap-2 rounded-xl bg-lime-300 px-3 py-3 text-[14.5px] font-bold text-brand-900 transition hover:bg-lime-200">
               {multi ? "Set up AI to work on step 1" : quick ? "Fix it now" : "Set up AI to work on this goal"}
               <ArrowRight size={16} className="shrink-0 transition group-hover:translate-x-0.5" />
             </button>
-            <p className="mt-2 text-center text-[12px] text-muted">Nothing gets published without your final approval.</p>
+            <p className="mt-2 text-center text-[12px] text-white/55">Nothing gets published without your final approval.</p>
           </>
         ) : null}
       </div>
@@ -404,21 +405,22 @@ function LongTermPrize({ f, goal, canStart, onStart, onOpen }: {
 }) {
   const live = goal && goal.status !== "draft";
   return (
-    <aside className="relative flex min-w-0 flex-col overflow-hidden border-t border-line bg-brand-50/70 p-6 md:p-7 lg:border-l lg:border-t-0">
-      <div className="relative text-[12px] font-bold text-brand-700">Long-term goal</div>
-      <div className="relative mt-2 text-[22px] font-bold leading-snug text-ink">{f.objective || goal?.name}</div>
+    <aside className="relative flex min-w-0 flex-col overflow-hidden bg-brand-900 p-6 text-white md:p-7">
+      <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-lime-300/10 blur-3xl" />
+      <div className="relative text-[12px] font-bold text-lime-300">Long-term goal</div>
+      <div className="relative mt-2 text-[22px] font-bold leading-snug text-white">{f.objective || goal?.name}</div>
 
       <div className="relative mt-auto pt-6">
         {live ? (
-          <button onClick={() => onOpen(goal!)} className="flex w-full items-center justify-center gap-2 rounded-xl bg-white py-3 text-[14px] font-semibold text-brand-700 ring-1 ring-inset ring-brand-200 transition hover:ring-brand-300">
+          <button onClick={() => onOpen(goal!)} className="flex w-full items-center justify-center gap-2 rounded-xl bg-lime-300/15 py-3 text-[14px] font-semibold text-lime-200 ring-1 ring-inset ring-lime-300/30 transition hover:bg-lime-300/20">
             <span className="signal-dot" /> AI is working on this goal
           </button>
         ) : goal && canStart && goal.can_manage !== false ? (
           <>
-            <button onClick={() => onStart(goal)} className="group flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-3 py-3 text-[14.5px] font-bold text-white shadow-sm transition hover:bg-brand-700">
+            <button onClick={() => onStart(goal)} className="group flex w-full items-center justify-center gap-2 rounded-xl bg-lime-300 px-3 py-3 text-[14.5px] font-bold text-brand-900 transition hover:bg-lime-200">
               Set up AI to work on this goal <ArrowRight size={16} className="shrink-0 transition group-hover:translate-x-0.5" />
             </button>
-            <p className="mt-2 text-center text-[12px] text-muted">Nothing gets published without your final approval.</p>
+            <p className="mt-2 text-center text-[12px] text-white/55">Nothing gets published without your final approval.</p>
           </>
         ) : null}
       </div>
