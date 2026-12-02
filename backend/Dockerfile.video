@@ -25,11 +25,13 @@ COPY --from=build /app/backend /app/backend
 COPY --from=video /app/video /app/video
 ENV PATH="/app/backend/.venv/bin:$PATH" PYTHONUNBUFFERED=1 PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 # Chrome for looking at sites (Playwright) and its headless shell for rendering frames, with the
-# system libraries and fonts they need.
-RUN playwright install --with-deps chromium chromium-headless-shell \
+# system libraries and fonts they need. libatomic1 first: Playwright's own Node driver needs it
+# and the slim image doesn't have it ("libatomic.so.1: cannot open shared object file").
+RUN apt-get update && apt-get install -y --no-install-recommends libatomic1 fonts-noto-color-emoji \
+    && playwright install --with-deps chromium chromium-headless-shell \
     && ln -s "$(ls -d /ms-playwright/chromium_headless_shell-*/chrome-headless-shell-linux64/chrome-headless-shell | head -1)" \
        /usr/local/bin/chrome-headless-shell \
-    && apt-get update && apt-get install -y --no-install-recommends fonts-noto-color-emoji && rm -rf /var/lib/apt/lists/* \
+    && rm -rf /var/lib/apt/lists/* \
     && useradd --create-home --uid 10001 autopilot && chmod -R a+rX /ms-playwright
 ENV VIDEO_DIR=/app/video VIDEO_CHROME_PATH=/usr/local/bin/chrome-headless-shell DATA_DIR=/tmp/autopilot \
     ENVIRONMENT=production WORKER_JOBS=video VIDEOS=true
