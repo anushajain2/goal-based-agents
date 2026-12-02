@@ -57,19 +57,19 @@ export default function Landing() {
         <div className="relative flex min-h-[calc(100svh-65px)] flex-col">
         <HeroBackdrop lite={lite} />
         <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center px-5 py-14 text-center">
-          <a href="#checks" className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 py-1 pl-1 pr-3 text-[13.5px] font-medium text-white/85 backdrop-blur hover:border-white/30">
-            <span className="rounded-full bg-white px-2.5 py-0.5 text-[12px] font-semibold text-ink">New</span>
+          <a href="#checks" className="inline-flex items-center gap-2 rounded-full border border-line bg-white/70 py-1 pl-1 pr-3 text-[13.5px] font-medium text-stone-700 backdrop-blur hover:border-stone-300">
+            <span className="rounded-full bg-brand-600 px-2.5 py-0.5 text-[12px] font-semibold text-white">New</span>
             See if ChatGPT recommends you, or your competitors <ArrowRight size={13} />
           </a>
-          <h1 className="display mx-auto mt-7 max-w-5xl text-balance text-[44px] leading-[1.02] tracking-[-0.05em] text-white sm:text-[64px] lg:text-[80px]">
+          <h1 className="display mx-auto mt-7 max-w-5xl text-balance text-[44px] leading-[1.02] tracking-[-0.05em] text-ink sm:text-[64px] lg:text-[80px]">
             What are your competitors
             <br />
-            doing that you <Underlined className="text-lime-300">aren&apos;t?</Underlined>
+            doing that you <Underlined className="text-brand-600">aren&apos;t?</Underlined>
           </h1>
-          <div className="mx-auto mt-24 w-full max-w-[560px] sm:mt-32 [@media(max-height:760px)]:mt-20"><WebsiteStart signedIn={signedIn} onDark /></div>
-          <div className="mt-5 flex flex-wrap justify-center gap-x-6 gap-y-2 text-[13.5px] text-white/70">
+          <div className="mx-auto mt-24 w-full max-w-[560px] sm:mt-32 [@media(max-height:760px)]:mt-20"><WebsiteStart signedIn={signedIn} /></div>
+          <div className="mt-5 flex flex-wrap justify-center gap-x-6 gap-y-2 text-[13.5px] text-stone-600">
             {["Just your website", "Compared with your competitors", "Sources for every finding"].map((t) => (
-              <span key={t} className="inline-flex items-center gap-1.5"><Check size={14} strokeWidth={2.5} className="text-lime-300" />{t}</span>
+              <span key={t} className="inline-flex items-center gap-1.5"><Check size={14} strokeWidth={2.5} className="text-brand-600" />{t}</span>
             ))}
           </div>
         </div>
@@ -262,16 +262,16 @@ function Tile({ icon, title, text, children }: { icon: ReactNode; title: string;
   );
 }
 
-/** The moving background behind the hero: green northern lights on near-black. */
+/** The moving background behind the hero: a soft olive band of light on white. */
 function HeroBackdrop({ lite }: { lite: boolean }) {
   return (
-    <div aria-hidden className="absolute inset-0 overflow-hidden bg-ink">
+    <div aria-hidden className="absolute inset-0 overflow-hidden bg-white">
       {lite
-        ? <div className="h-full w-full bg-[radial-gradient(70%_40%_at_50%_45%,rgba(16,185,129,0.45),transparent)]" />
-        : <SoftAurora color1="#d9f99d" color2="#10b981" brightness={1.15} bandHeight={0.45} noiseAmplitude={0.7} />}
-      {/* Shade behind the headline only, so the aurora band below it stays bright. */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(42%_22%_at_50%_33%,rgba(0,0,0,0.5),transparent)]" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-ink" />
+        ? <div className="h-full w-full bg-[radial-gradient(70%_30%_at_50%_58%,rgba(140,154,75,0.35),transparent)]" />
+        : <SoftAurora lightMode color1="#bcc685" color2="#556b2f" spectrum={0} brightness={1} bandHeight={0.45} noiseAmplitude={0.7} />}
+      {/* A light wash behind the headline only, so the band below it stays visible. */}
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(42%_22%_at_50%_33%,rgba(255,255,255,0.75),transparent)]" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-white" />
     </div>
   );
 }
