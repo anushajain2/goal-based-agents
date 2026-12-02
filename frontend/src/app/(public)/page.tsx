@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Check, ChevronDown, Eye, Gauge, Globe, Hand, MessageSquare, Plug, Search, ShieldCheck, Sparkles, Star, Wallet, X } from "lucide-react";
+import { ArrowRight, Check, Eye, Gauge, Hand, MessageSquare, Plug, Search, ShieldCheck, Star, Wallet, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
@@ -53,7 +53,7 @@ export default function Landing() {
 
       {/* Hero */}
       <section className="relative">
-        {/* The first screen is only the hero: headline, the aurora, the website box. The example scan waits below. */}
+        {/* The first screen is only the hero: headline, the aurora, the website box. */}
         <div className="relative flex min-h-[calc(100svh-65px)] flex-col">
         <HeroBackdrop lite={lite} />
         <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center px-5 py-14 text-center">
@@ -73,13 +73,6 @@ export default function Landing() {
             ))}
           </div>
         </div>
-        <a href="#example" className="relative mx-auto mb-6 flex flex-col items-center gap-1 text-[12.5px] font-medium text-white/45 transition hover:text-white/80">
-          See an example scan <ChevronDown size={16} className="animate-bounce" />
-        </a>
-        </div>
-        <div id="example" className="relative scroll-mt-16 pt-16">
-          <div aria-hidden className="absolute inset-x-0 top-0 h-[320px] bg-ink" />
-          <ScanPreview />
         </div>
       </section>
 
@@ -254,83 +247,6 @@ function Avatar({ name, team, size = 24 }: { name: string; team: string; size?: 
   );
 }
 
-type Level = "big" | "gap" | "good";
-const LEVEL: Record<Level, [string, string, string]> = {
-  big: ["Big gap", "text-rose-700", "bg-rose-500 ring-rose-100"],
-  gap: ["Gap", "text-signal-700", "bg-signal-500 ring-signal-100"],
-  good: ["Doing well", "text-emerald-700", "bg-emerald-600 ring-emerald-100"],
-};
-
-const SCAN: [string, string, string, string, Level][] = [
-  ["Google: “route planning software”", "Not in top 5", "Routeco #1", "Ranked by Google, in your market", "big"],
-  ["ChatGPT, Perplexity, Gemini", "Not named", "Routeco, OptiDrive", "Asked what they'd recommend", "big"],
-  ["Reviews on G2", "12 · 4.1★", "240 · 4.6★", "Where buyers compare", "gap"],
-  ["Mobile speed", "41/100 · 6.8s", "88/100 · 2.1s", "Google PageSpeed", "gap"],
-  ["Email authentication", "SPF, DKIM, DMARC", "", "Your email lands in inboxes", "good"],
-];
-
-/** A still of the scan result: where the company stands next to its competitors, with the biggest gap floating over it. */
-function ScanPreview() {
-  return (
-    <div className="relative mx-auto max-w-[1160px] px-5" aria-hidden>
-      <div className="relative overflow-hidden rounded-[18px] border border-[#e4e7ec] bg-white shadow-[0_0_0_8px_rgba(255,255,255,0.7),0_0_0_9px_#eef0f3,0_50px_100px_-40px_rgba(16,24,40,0.35)]">
-        <div className="flex h-10 items-center gap-[7px] border-b border-[#f2f4f7] bg-[#fcfcfd] px-4">
-          <i className="h-2.5 w-2.5 rounded-full bg-[#e4e7ec]" /><i className="h-2.5 w-2.5 rounded-full bg-[#e4e7ec]" /><i className="h-2.5 w-2.5 rounded-full bg-[#e4e7ec]" />
-          <span className="mx-auto -translate-x-6 rounded-md bg-[#f2f4f7] px-3.5 py-1 text-[12px] text-stone-400">getkenway.com/gaps</span>
-        </div>
-        <div className="px-4 pb-8 pt-6 text-left sm:px-8">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <div className="flex items-center gap-2 text-[13px] text-muted"><Globe size={14} />fleetwise.com</div>
-              <div className="mt-1 text-[22px] font-semibold tracking-[-0.02em]"><CountUp to={5} duration={900} /> gaps worth fixing</div>
-              <div className="mt-0.5 text-[13px] text-muted">Checked live, next to Routeco, Fleetbase and OptiDrive</div>
-            </div>
-            <div className="hidden gap-2 sm:flex xl:hidden">
-              <span className="rounded-full bg-rose-50 px-2.5 py-1 text-[12px] font-semibold text-rose-700">2 big</span>
-              <span className="rounded-full bg-signal-50 px-2.5 py-1 text-[12px] font-semibold text-signal-700">3 more</span>
-              <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[12px] font-semibold text-emerald-700">9 doing well</span>
-            </div>
-          </div>
-          <div className="mt-6 grid grid-cols-[1.6fr_1fr_100px] gap-4 border-b border-[#f2f4f7] px-1 pb-2.5 text-[12px] font-semibold text-stone-400 lg:grid-cols-[2fr_1.1fr_1.2fr_110px]">
-            <div>Check</div><div>You</div><div className="hidden lg:block">Best competitor</div><div>Status</div>
-          </div>
-          {SCAN.map(([check, you, them, how, level]) => {
-            const [label, text, dot] = LEVEL[level];
-            return (
-              <div key={check} className="grid grid-cols-[1.6fr_1fr_100px] items-center gap-4 border-b border-[#f2f4f7] px-1 py-3 text-[13.5px] lg:grid-cols-[2fr_1.1fr_1.2fr_110px]">
-                <div className="min-w-0">
-                  <div className="truncate font-medium">{check}</div>
-                  <div className="truncate text-[12px] text-muted">{how}</div>
-                </div>
-                <div className={cx("font-medium", text)}>{you}</div>
-                <div className="hidden text-stone-600 lg:block">{them}</div>
-                <span className={cx("inline-flex items-center gap-1.5 text-[12.5px] font-medium", text)}>
-                  <span className={cx("h-[7px] w-[7px] rounded-full ring-[3px]", dot)} />{label}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="absolute right-[-64px] top-[-44px] hidden w-[312px] rounded-2xl border border-[#e4e7ec] bg-white px-[18px] py-4 text-left shadow-[0_30px_60px_-20px_rgba(16,24,40,0.28),0_2px_6px_rgba(16,24,40,0.05)] xl:block">
-        <div className="flex items-center gap-1.5 text-[12px] font-semibold text-brand-700"><Sparkles size={13} />Biggest opportunity</div>
-        <div className="mb-1.5 mt-2 text-[15px] font-semibold tracking-[-0.01em]">Show up when buyers search for route planning</div>
-        <div className="text-[12.5px] leading-snug text-muted">About 590 searches a month go to competitors. First step: page 1 for 3 searches.</div>
-        <div className="mt-3.5 flex items-center gap-2">
-          <span className="inline-flex h-8 items-center rounded-[9px] bg-brand-600 px-3 text-[13px] font-semibold text-white">Fix this for $30</span>
-          <span className="inline-flex h-8 items-center rounded-[9px] border border-line px-3 text-[13px] font-semibold">See sources</span>
-        </div>
-      </div>
-      <div className="absolute bottom-[-88px] left-[-48px] hidden w-[262px] rounded-2xl border border-[#e4e7ec] bg-white px-[18px] py-4 text-left shadow-[0_30px_60px_-20px_rgba(16,24,40,0.28),0_2px_6px_rgba(16,24,40,0.05)] xl:block">
-        <div className="flex items-center gap-1.5 text-[12px] font-semibold text-rose-700"><MessageSquare size={13} />Asked ChatGPT</div>
-        <div className="mt-2 text-[13.5px] leading-snug text-stone-700">“Best route planning software for a small fleet?”</div>
-        <div className="mt-1.5 text-[12.5px] leading-snug text-muted">Recommends Routeco, OptiDrive and Fleetbase. Not you.</div>
-      </div>
-    </div>
-  );
-}
-
 /** One kind of check: a simple picture on top, one line below. */
 function Tile({ icon, title, text, children }: { icon: ReactNode; title: string; text: string; children: ReactNode }) {
   return (
@@ -346,7 +262,7 @@ function Tile({ icon, title, text, children }: { icon: ReactNode; title: string;
   );
 }
 
-/** The moving background behind the hero: green northern lights on near-black. It ends behind the scan preview. */
+/** The moving background behind the hero: green northern lights on near-black. */
 function HeroBackdrop({ lite }: { lite: boolean }) {
   return (
     <div aria-hidden className="absolute inset-0 overflow-hidden bg-ink">
