@@ -2,7 +2,7 @@
 #   Dashboard -> New -> Blueprint -> pick this repo. Render creates everything below and asks
 #   for the values marked `sync: false` (they're never stored in git). See docs/DEPLOY.md.
 #
-#   autopilot-web     Next.js app people open (app.yourdomain.com). Calls the API privately.
+#   autopilot-web     Next.js app people open (getkenway.com). Calls the API privately.
 #   autopilot-api     FastAPI backend. Runs database migrations before each deploy. Desktop helpers
 #                     connect to it (keep it at 1 instance: helper connections live in its memory).
 #   autopilot-worker  Runs the AI employees, setups and team-lead reviews, around the clock.
@@ -23,7 +23,7 @@ envVarGroups:
         value: "false"
       - key: AGENT_CHROME # no screen in the cloud; websites wait for the desktop helper
         value: "false"
-      - key: FRONTEND_ORIGIN # https://app.yourdomain.com (or the autopilot-web onrender.com URL)
+      - key: FRONTEND_ORIGIN # https://getkenway.com
         sync: false
       # Claude: required
       - key: ANTHROPIC_API_KEY
@@ -53,7 +53,7 @@ envVarGroups:
         sync: false
       - key: SMTP_PASSWORD
         sync: false
-      - key: SMTP_FROM # e.g. Kenway <login@yourdomain.com>
+      - key: SMTP_FROM # Kenway <login@getkenway.com>
         sync: false
       # Sign in with Google / GitHub (optional; callback URLs in docs/DEPLOY.md)
       - key: GOOGLE_CLIENT_ID

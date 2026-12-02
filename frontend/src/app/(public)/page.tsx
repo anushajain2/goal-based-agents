@@ -276,7 +276,7 @@ function ScanPreview() {
       <div className="relative overflow-hidden rounded-[18px] border border-[#e4e7ec] bg-white shadow-[0_0_0_8px_rgba(255,255,255,0.7),0_0_0_9px_#eef0f3,0_50px_100px_-40px_rgba(16,24,40,0.35)]">
         <div className="flex h-10 items-center gap-[7px] border-b border-[#f2f4f7] bg-[#fcfcfd] px-4">
           <i className="h-2.5 w-2.5 rounded-full bg-[#e4e7ec]" /><i className="h-2.5 w-2.5 rounded-full bg-[#e4e7ec]" /><i className="h-2.5 w-2.5 rounded-full bg-[#e4e7ec]" />
-          <span className="mx-auto -translate-x-6 rounded-md bg-[#f2f4f7] px-3.5 py-1 text-[12px] text-stone-400">app.kenway.ai/gaps</span>
+          <span className="mx-auto -translate-x-6 rounded-md bg-[#f2f4f7] px-3.5 py-1 text-[12px] text-stone-400">getkenway.com/gaps</span>
         </div>
         <div className="px-4 pb-8 pt-6 text-left sm:px-8">
           <div className="flex flex-wrap items-end justify-between gap-3">
