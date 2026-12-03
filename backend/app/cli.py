@@ -22,7 +22,7 @@ import sys
 
 from sqlalchemy import delete, func, select, update
 
-from app.db import session_scope
+from app.db import reset_engine, session_scope
 from app.models import (
     Campaign,
     ExclusionRule,
@@ -87,6 +87,18 @@ async def delete_user(email: str) -> list[str]:
     return done
 
 
+def _run(coro):
+    """asyncio.run, closing the database connections before its event loop ends. Each asyncio.run
+    has its own loop, and Postgres connections can't be reused from another one ("Event loop is
+    closed" / "attached to a different loop" on the second call)."""
+    async def go():
+        try:
+            return await coro
+        finally:
+            await reset_engine()
+    return asyncio.run(go())
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="python -m app.cli")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -99,18 +111,18 @@ def main() -> None:
     args = parser.parse_args()
 
     if args.command == "costs":
-        for line in asyncio.run(cost_lines(args.days)):
+        for line in _run(cost_lines(args.days)):
             print(line)
         return
 
     if args.command == "whatsapp-templates":
-        for line in asyncio.run(create_whatsapp_templates()):
+        for line in _run(create_whatsapp_templates()):
             print(line)
         print("Meta usually reviews utility templates within minutes; check WhatsApp Manager → Message templates.")
         return
 
     if args.command == "delete-user":
-        info = asyncio.run(plan_delete(args.email))
+        info = _run(plan_delete(args.email))
         if not info["user"] and not info["invites"]:
             print(f"No account or invitation for {args.email}. Nothing to do.")
             return
@@ -129,7 +141,7 @@ def main() -> None:
         if not args.yes and input("Type the email again to confirm: ").strip().lower() != args.email.lower():
             print("Not confirmed. Nothing was deleted.")
             sys.exit(1)
-        for line in asyncio.run(delete_user(args.email)):
+        for line in _run(delete_user(args.email)):
             print(line)
         print("Done. That email can now sign up again and go through onboarding.")
 
